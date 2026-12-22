@@ -44,9 +44,16 @@ exports.handler = async (event) => {
       }
 
       endpoint = baseUrl.replace(/\/$/, "") + "/api/chat";
-      if (process.env.OLLAMA_API_KEY) {
-        headers.Authorization = "Bearer " + process.env.OLLAMA_API_KEY;
+      const tunnelUser = process.env.OLLAMA_TUNNEL_USER;
+      const tunnelPassword = process.env.OLLAMA_TUNNEL_PASSWORD;
+      if (!tunnelUser || !tunnelPassword) {
+        return {
+          statusCode: 503,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ error: "Local AI tunnel authentication is not configured" })
+        };
       }
+      headers.Authorization = "Basic " + Buffer.from(tunnelUser + ":" + tunnelPassword).toString("base64");
       requestBody = {
         model,
         messages: [{ role: "user", content: message }],
