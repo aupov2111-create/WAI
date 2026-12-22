@@ -39,7 +39,7 @@ try {
                 $response.StatusCode = 401
                 $bytes = [Text.Encoding]::UTF8.GetBytes('{"error":"Unauthorized"}')
             } else {
-                $reader = [IO.StreamReader]::new($request.InputStream, $request.ContentEncoding)
+                $reader = [IO.StreamReader]::new($request.InputStream, [System.Text.Encoding]::UTF8)
                 try { $body = $reader.ReadToEnd() } finally { $reader.Dispose() }
                 try {
                     $upstream = Invoke-WebRequest -UseBasicParsing -Method POST -Uri "http://127.0.0.1:11434/api/chat" -ContentType "application/json" -Body $body
