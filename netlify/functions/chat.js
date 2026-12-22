@@ -119,10 +119,11 @@ exports.handler = async (event) => {
       body: JSON.stringify({ answer })
     };
   } catch (error) {
+    console.error("WAI chat function error:", error);
     return {
       statusCode: 500,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: "Server error. Check the Netlify function logs." })
+      body: JSON.stringify({ error: error && error.message ? error.message : "Unknown server error" })
     };
   }
 };
