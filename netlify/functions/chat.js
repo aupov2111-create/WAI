@@ -2,6 +2,7 @@ exports.handler = async (event) => {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ error: "Method not allowed" })
     };
   }
@@ -9,61 +10,112 @@ exports.handler = async (event) => {
   try {
     const { message } = JSON.parse(event.body || "{}");
 
-    if (!message || typeof message !== "string") {
+    if (typeof message !== "string" || !message.trim()) {
       return {
         statusCode: 400,
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ error: "Message is required" })
       };
     }
 
-    const apiKey = process.env.OPENAI_API_KEY;
-
-    if (!apiKey) {
-      throw new Error("OpenAI API key is not configured");
+    if (message.length > 20000) {
+      return {
+        statusCode: 413,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ error: "Message is too long" })
+      };
     }
 
-    const response = await fetch(
-      "https://api.openai.com/v1/responses",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model: "gpt-4.1-mini",
-          input: message
-        })
+    const provider = (process.env.AI_PROVIDER || "openai").toLowerCase();
+    let endpoint;
+    let headers = { "Content-Type": "application/json" };
+    let requestBody;
+
+    if (provider === "ollama") {
+      const baseUrl = process.env.OLLAMA_BASE_URL;
+      const model = process.env.OLLAMA_MODEL || "qwen3.5:4b";
+
+      if (!baseUrl) {
+        return {
+          statusCode: 503,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ error: "Local AI endpoint is not configured" })
+        };
       }
-    );
+
+      endpoint = baseUrl.replace(/\/$/, "") + "/api/chat";
+      if (process.env.OLLAMA_API_KEY) {
+        headers.Authorization = "Bearer " + process.env.OLLAMA_API_KEY;
+      }
+      requestBody = {
+        model,
+        messages: [{ role: "user", content: message }],
+        stream: false
+      };
+    } else if (provider === "openai") {
+      const apiKey = process.env.OPENAI_API_KEY;
+      if (!apiKey) {
+        return {
+          statusCode: 503,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ error: "OpenAI API key is not configured" })
+        };
+      }
+
+      endpoint = "https://api.openai.com/v1/responses";
+      headers.Authorization = "Bearer " + apiKey;
+      requestBody = {
+        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
+        input: message
+      };
+    } else {
+      return {
+        statusCode: 500,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ error: "Unsupported AI provider" })
+      };
+    }
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(requestBody)
+    });
 
     const data = await response.json();
 
     if (!response.ok) {
+      const providerMessage = data.error?.message || data.error || "AI provider request failed";
       return {
-        statusCode: response.status,
+        statusCode: response.status >= 400 && response.status < 600 ? response.status : 502,
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          error: data.error?.message || "OpenAI request failed"
+          error: typeof providerMessage === "string" ? providerMessage : "AI provider request failed"
         })
       };
     }
 
-    const answer = (data.output || [])
-      .flatMap(item => item.content || [])
-      .filter(item => item.type === "output_text")
-      .map(item => item.text)
-      .join("\n");
+    let answer = "";
+    if (provider === "ollama") {
+      answer = data.message?.content || "";
+    } else {
+      answer = (data.output || [])
+        .flatMap(item => item.content || [])
+        .filter(item => item.type === "output_text")
+        .map(item => item.text)
+        .join("\n");
+    }
 
     return {
       statusCode: 200,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ answer })
     };
-
   } catch (error) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: "Server error" })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ error: "Server error. Check the Netlify function logs." })
     };
   }
 };
