@@ -75,6 +75,24 @@ exports.handler = async (event) => {
         model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
         input: message
       };
+    } else if (provider === "groq") {
+      const apiKey = process.env.GROQ_API_KEY;
+      if (!apiKey) {
+        return {
+          statusCode: 503,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ error: "Groq API key is not configured" })
+        };
+      }
+
+      endpoint = "https://api.groq.com/openai/v1/chat/completions";
+      headers.Authorization = "Bearer " + apiKey;
+      requestBody = {
+        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        messages: [{ role: "user", content: message }],
+        temperature: 0.7,
+        max_tokens: 1024
+      };
     } else {
       return {
         statusCode: 500,
@@ -105,6 +123,8 @@ exports.handler = async (event) => {
     let answer = "";
     if (provider === "ollama") {
       answer = data.message?.content || "";
+    } else if (provider === "groq") {
+      answer = data.choices?.[0]?.message?.content || "";
     } else {
       answer = (data.output || [])
         .flatMap(item => item.content || [])
