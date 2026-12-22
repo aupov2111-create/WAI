@@ -37,7 +37,7 @@ try {
                 $bytes = [Text.Encoding]::UTF8.GetBytes('{"error":"Not found"}')
             } elseif ($request.Headers["Authorization"] -cne $expected) {
                 $response.StatusCode = 401
-                $response.Headers.Add("WWW-Authenticate", 'Basic realm="WAI local Ollama"')
+                $response.AppendHeader("WWW-Authenticate", 'Basic realm="WAI local Ollama"')
                 $bytes = [Text.Encoding]::UTF8.GetBytes('{"error":"Unauthorized"}')
             } else {
                 $reader = [IO.StreamReader]::new($request.InputStream, $request.ContentEncoding)
@@ -56,6 +56,7 @@ try {
             $response.ContentLength64 = $bytes.Length
             $response.OutputStream.Write($bytes, 0, $bytes.Length)
         } catch {
+            Write-Host ("Request error: " + $_.Exception.Message) -ForegroundColor Red
             try { $response.StatusCode = 500 } catch {}
         } finally {
             $response.Close()
