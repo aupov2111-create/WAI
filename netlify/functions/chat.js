@@ -88,7 +88,7 @@ exports.handler = async (event) => {
       endpoint = "https://api.groq.com/openai/v1/chat/completions";
       headers.Authorization = "Bearer " + apiKey;
       requestBody = {
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        model: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
         messages: [{ role: "user", content: message }],
         temperature: 0.7,
         max_tokens: 1024
