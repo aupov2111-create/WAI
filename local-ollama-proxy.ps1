@@ -42,7 +42,8 @@ try {
                 $reader = [IO.StreamReader]::new($request.InputStream, [System.Text.Encoding]::UTF8)
                 try { $body = $reader.ReadToEnd() } finally { $reader.Dispose() }
                 try {
-                    $upstream = Invoke-WebRequest -UseBasicParsing -Method POST -Uri "http://127.0.0.1:11434/api/chat" -ContentType "application/json" -Body $body
+                    $utf8Body = [System.Text.Encoding]::UTF8.GetBytes($body)
+                    $upstream = Invoke-WebRequest -UseBasicParsing -Method POST -Uri "http://127.0.0.1:11434/api/chat" -ContentType "application/json; charset=utf-8" -Body $utf8Body
                     $response.StatusCode = 200
                     $bytes = [Text.Encoding]::UTF8.GetBytes([string]$upstream.Content)
                 } catch {
