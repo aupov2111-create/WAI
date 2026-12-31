@@ -9,7 +9,7 @@ The WPF control center currently includes:
 - a live opacity control for GlassOS preview surfaces;
 - reversible Windows dark-mode and transparency settings;
 - JSON backups and restore for the settings GlassOS manages;
-- links to the official upstream projects selected for optional shell effects;\n- read-only Windows diagnostics: edition, display version, build/UBR, architecture, administrator status and Explorer process state;\n- automatic compatibility warning when the detected OS is not identified as Windows 11.
+- links to the official upstream projects selected for optional shell effects;\n- read-only Windows diagnostics: edition, display version, build/UBR, architecture, administrator status and Explorer process state;\n- automatic compatibility warning when the detected OS is not identified as Windows 11;\n- conservative, read-only status assessments for the selected shell integrations, based on their upstream documentation.
 
 **Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls currently preview the GlassOS application; the Windows apply button changes only the supported per-user personalization settings. Explorer, taskbar, Start and icon modules are not installed or controlled yet.
 
@@ -39,7 +39,7 @@ GlassOS does not redistribute third-party binaries at this stage. Use only the o
 
 These projects have different installation and rollback mechanisms. GlassOS must verify Windows build compatibility, check official release assets and provide a tested uninstall/restore path before automating any of them.
 
-## Safety
+See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for the compatibility notes and installation risks reviewed on 2026-12-31.\n\n## Safety
 
 - No patching of Windows system binaries.
 - No silent DLL injection or third-party binary installation.
