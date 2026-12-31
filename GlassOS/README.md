@@ -7,11 +7,13 @@ GlassOS is a Windows 11 customization control center focused on a restrained Liq
 The WPF control center currently includes:
 - three local preview palettes: Graphite Glass, Silver Mist and Obsidian;
 - a live opacity control for GlassOS preview surfaces;
+- Lightweight, Balanced and Maximum visuals performance profiles, persisted with theme profiles;
 - reversible Windows dark-mode and transparency settings;
 - JSON backups and restore for the settings GlassOS manages;
-- links to the official upstream projects selected for optional shell effects;\n- read-only Windows diagnostics: edition, display version, build/UBR, architecture, administrator status and Explorer process state;\n- automatic compatibility warning when the detected OS is not identified as Windows 11;\n- conservative, read-only status assessments for the selected shell integrations, based on their upstream documentation.
+- links to the official upstream projects selected for optional shell effects;
+- read-only Windows diagnostics: edition, display version, build/UBR, architecture, administrator status and Explorer process state;\n- automatic compatibility warning when the detected OS is not identified as Windows 11;\n- conservative, read-only status assessments for the selected shell integrations, based on their upstream documentation.
 
-**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls currently preview the GlassOS application; the Windows apply button changes only the supported per-user personalization settings. Explorer, taskbar, Start and icon modules are not installed or controlled yet.
+**Performance policy:** GlassOS is designed as an on-demand control center, not a resident shell replacement. The current build has no polling loop, tray agent, startup background service or continuous animation loop. Lightweight mode uses opaque preview panels and selects Windows transparency off in the UI; that Windows setting changes only after the user presses Apply to Windows. No measured RAM figures are claimed yet; memory and CPU targets will be set only after profiling a built release on real Windows hardware. Maximum visuals may increase GPU/compositor work depending on the machine.\n\n**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls currently preview the GlassOS application; the Windows apply button changes only the supported per-user personalization settings. Explorer, taskbar, Start and icon modules are not installed or controlled yet.
 
 ## Requirements
 
