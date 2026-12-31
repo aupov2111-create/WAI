@@ -80,6 +80,33 @@ public sealed class ExplorerBlurMicaArchiveServiceTests
     }
 
     [Fact]
+    public async Task RejectsMoreThan64ZipEntries()
+    {
+        var entries = Enumerable.Range(0, 65)
+            .Select(i => ($"file-{i}.txt", "x"))
+            .ToArray();
+        var zip = CreateZip(entries);
+        try
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                new ExplorerBlurMicaArchiveService().ExtractForInspectionAsync(zip, Asset(zip)));
+        }
+        finally { File.Delete(zip); }
+    }
+
+    [Fact]
+    public async Task RejectsSingleFileAbove10MiB()
+    {
+        var zip = CreateZip(("oversized.bin", new string('x', 10 * 1024 * 1024 + 1)));
+        try
+        {
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                new ExplorerBlurMicaArchiveService().ExtractForInspectionAsync(zip, Asset(zip)));
+        }
+        finally { File.Delete(zip); }
+    }
+
+    [Fact]
     public async Task RejectsArchiveWhenHashDoesNotMatch()
     {
         var zip = CreateZip(("config.ini", "x"));
