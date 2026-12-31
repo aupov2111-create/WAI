@@ -41,3 +41,10 @@ The control center can query the official GitHub latest-release API on demand. T
 This validates release metadata and provenance signals only. It does not download the archive, calculate a local file hash, verify a code signature, inspect archive contents, or install/register the DLL. The request runs only after the user presses the check button; there is no polling or background network activity.
 
 After a successful metadata check, the user may explicitly choose to stage the x64 ZIP. The downloader accepts only the official HTTPS GitHub release path, caps the archive at 25 MiB, checks the exact published byte count, computes SHA-256 locally, compares it with the release digest, and only then moves the archive into the per-user LocalAppData GlassOS/Staging directory. Failed or partial downloads are deleted. The archive is not extracted, registered or installed. This still does not establish that the DLL is safe to load; archive inspection, signature/provenance review and an explicit installation/rollback workflow remain separate gates.
+
+
+## ZIP inspection and isolated extraction
+
+After staging, GlassOS can re-hash the ZIP against the previously verified release digest and extract it into `%LocalAppData%\\GlassOS\\Staging\\ExplorerBlurMica\\<tag>` for inspection only. Extraction rejects absolute paths, parent traversal, duplicate paths (case-insensitive), symbolic links/reparse points, executable installers and scripts. It is bounded to 64 ZIP entries, 10 MiB per file and 20 MiB total expanded file content. Every extracted regular file is listed with its relative path, byte count and SHA-256. A failed extraction removes its output directory. No EXE or script is launched; no DLL is loaded, registered or installed.
+
+The upstream 2.1.0 release notes state that full source releases stopped after 2.0.0. GlassOS therefore treats the published x64 archive as a binary release and does not claim that the current release binary can be audited from the public source tree.
