@@ -11,7 +11,7 @@ The WPF control center currently includes:
 - manual resource snapshot showing GlassOS working set, private memory and managed .NET heap;
 - reversible Windows dark-mode and transparency settings;
 - reversible native taskbar settings: center/left alignment, accent-color tint, Widgets and Task View visibility;
-- real File Explorer preferences: show file extensions, show hidden files (protected OS files stay hidden), and choose This PC or Home as the Explorer launch location;
+- a native Start-menu control panel that opens the supported Windows 11 Start, taskbar and icon Settings pages without undocumented registry edits or shell replacement;\n- a cool-silver monochrome icon preview for the GlassOS interface (no system icon resources or file associations are modified);\n- real File Explorer preferences: show file extensions, show hidden files (protected OS files stay hidden), and choose This PC or Home as the Explorer launch location;
 - JSON backups and restore for all settings GlassOS manages, including taskbar and File Explorer values;
 - links to the official upstream projects selected for optional shell effects;
 - a read-only shell integration catalog with Windows-build/architecture/privilege checks, dry-run plans and a non-bypassable block for ExplorerBlurMica while its upstream crash report remains unresolved;
@@ -23,7 +23,7 @@ The WPF control center currently includes:
 
 **Performance policy:** GlassOS is designed as an on-demand control center, not a resident shell replacement. The current build has no polling loop, tray agent, startup background service or continuous animation loop. Lightweight mode uses opaque preview panels and selects Windows transparency off in the UI; that Windows setting changes only after the user presses Apply to Windows. The resource panel measures the GlassOS process only and samples only on button press; it does not claim whole-system RAM usage. No fixed RAM figures are claimed until a release build is profiled on real Windows hardware. Maximum visuals may increase GPU/compositor work depending on the machine.
 
-**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls preview the GlassOS application; Windows apply changes supported per-user personalization and taskbar settings. Taskbar controls do not create a third-party blur effect: full Acrylic/blur still requires an optional external component such as TranslucentTB. Explorer's native preferences are controlled, but its full Mica/blur styling is not yet enabled. Start-menu and icon modules are not yet installed or controlled.
+**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls preview the GlassOS application; Windows apply changes supported per-user personalization and taskbar settings. Taskbar controls do not create a third-party blur effect: full Acrylic/blur still requires an optional external component such as TranslucentTB. Explorer's native preferences are controlled, but its full Mica/blur styling is not yet enabled. The Start-menu panel currently opens native Windows Settings rather than writing undocumented Start-menu values. The monochrome icon set is currently an in-app preview only; system-wide icon replacement is not implemented.
 
 ## Requirements
 
