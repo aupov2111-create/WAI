@@ -24,17 +24,24 @@ public sealed class IntegrationCompatibilityService
             warnings.Add("Administrator rights are required for the documented installation.");
 
         warnings.Add(integration.InstallRisk);
+        if (integration.IsBlockedByKnownIssue && !string.IsNullOrWhiteSpace(integration.KnownIssueNote))
+            warnings.Add(integration.KnownIssueNote);
         warnings.Add("Compatibility is a preliminary check against declared metadata, not a guarantee of safe operation.");
 
         var blocking = !host.IsWindows11
             || host.WindowsBuild < integration.MinimumWindowsBuild
             || (integration.MaximumWindowsBuild is int maximum && host.WindowsBuild > maximum)
             || !integration.SupportedArchitectures.Contains(host.Architecture)
-            || (integration.RequiresAdministrator && !host.IsAdministrator);
+            || (integration.RequiresAdministrator && !host.IsAdministrator)
+            || integration.IsBlockedByKnownIssue;
 
         return new CompatibilityResult(
             !blocking,
-            blocking ? "Blocked: one or more prerequisites are not met." : "Preliminary match: manual verification is still required.",
+            blocking
+                ? integration.IsBlockedByKnownIssue
+                    ? "Blocked: a known upstream stability issue has not been resolved."
+                    : "Blocked: one or more prerequisites are not met."
+                : "Preliminary match: manual verification is still required.",
             warnings);
     }
 }
