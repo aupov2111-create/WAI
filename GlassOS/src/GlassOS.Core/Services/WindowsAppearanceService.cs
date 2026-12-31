@@ -17,7 +17,9 @@ public sealed class WindowsAppearanceService
         int? ShowTaskViewButton = null,
         int? HideFileExt = null,
         int? HiddenFiles = null,
-        int? LaunchTo = null);
+        int? LaunchTo = null,
+        int? UseCompactMode = null,
+        int? NavPaneShowAllFolders = null);
 
     public AppearanceSnapshot Capture()
     {
@@ -33,10 +35,12 @@ public sealed class WindowsAppearanceService
             ReadDword(advanced, "ShowTaskViewButton"),
             ReadDword(advanced, "HideFileExt"),
             ReadDword(advanced, "Hidden"),
-            ReadDword(advanced, "LaunchTo"));
+            ReadDword(advanced, "LaunchTo"),
+            ReadDword(advanced, "UseCompactMode"),
+            ReadDword(advanced, "NavPaneShowAllFolders"));
     }
 
-    public void Apply(bool darkMode, bool transparency, bool taskbarAccent, bool alignTaskbarLeft, bool showWidgets, bool showTaskView, bool showFileExtensions, bool showHiddenFiles, bool openToThisPc)
+    public void Apply(bool darkMode, bool transparency, bool taskbarAccent, bool alignTaskbarLeft, bool showWidgets, bool showTaskView, bool showFileExtensions, bool showHiddenFiles, bool openToThisPc, bool useCompactView, bool showAllFolders)
     {
         using var key = Registry.CurrentUser.CreateSubKey(PersonalizePath, writable: true)
             ?? throw new InvalidOperationException("Could not open Windows personalization settings.");
@@ -53,6 +57,8 @@ public sealed class WindowsAppearanceService
         advanced.SetValue("HideFileExt", showFileExtensions ? 0 : 1, RegistryValueKind.DWord);
         advanced.SetValue("Hidden", showHiddenFiles ? 1 : 2, RegistryValueKind.DWord);
         advanced.SetValue("LaunchTo", openToThisPc ? 1 : 2, RegistryValueKind.DWord);
+        advanced.SetValue("UseCompactMode", useCompactView ? 1 : 0, RegistryValueKind.DWord);
+        advanced.SetValue("NavPaneShowAllFolders", showAllFolders ? 1 : 0, RegistryValueKind.DWord);
     }
 
     public void Restore(AppearanceSnapshot snapshot)
@@ -71,6 +77,8 @@ public sealed class WindowsAppearanceService
         RestoreValue(advanced, "HideFileExt", snapshot.HideFileExt);
         RestoreValue(advanced, "Hidden", snapshot.HiddenFiles);
         RestoreValue(advanced, "LaunchTo", snapshot.LaunchTo);
+        RestoreValue(advanced, "UseCompactMode", snapshot.UseCompactMode);
+        RestoreValue(advanced, "NavPaneShowAllFolders", snapshot.NavPaneShowAllFolders);
     }
 
     private static RegistryKey? OpenAdvancedReadOnly() => Registry.CurrentUser.OpenSubKey(ExplorerAdvancedPath, writable: false);
