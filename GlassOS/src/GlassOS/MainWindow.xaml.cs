@@ -371,7 +371,14 @@ public partial class MainWindow : Window
         try
         {
             var backupPath = _backups.Save(_appearance.Capture());
-            _appearance.Apply(DarkModeCheck.IsChecked == true, TransparencyCheck.IsChecked == true);
+            var alignLeft = (TaskbarAlignmentCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "left";
+            _appearance.Apply(
+                DarkModeCheck.IsChecked == true,
+                TransparencyCheck.IsChecked == true,
+                TaskbarAccentCheck.IsChecked == true,
+                alignLeft,
+                WidgetsCheck.IsChecked == true,
+                TaskViewCheck.IsChecked == true);
             StatusText.Text = $"Settings applied. Automatic backup: {Path.GetFileName(backupPath)}. Windows may take a moment to refresh shell surfaces.";
         }
         catch (Exception ex) { StatusText.Text = $"Could not apply settings: {ex.Message}"; }
