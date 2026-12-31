@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using GlassOS.Core.Services;
+using GlassOS.Core.Integrations;
 using GlassOS.Core.Themes;
 
 namespace GlassOS;
@@ -14,7 +15,8 @@ public partial class MainWindow : Window
     private readonly BackupService _backups = new();
     private readonly ThemeProfileStore _profiles = new();
     private readonly WindowsEnvironmentService _environment = new();
-    private readonly ShellIntegrationAssessmentService _integrationAssessment = new();
+    private readonly IntegrationCompatibilityService _integrationCompatibility = new();
+    private readonly InstallPlanFactory _installPlans = new();
     private readonly ResourceUsageService _resourceUsage = new();
 
     public MainWindow()
@@ -107,8 +109,22 @@ public partial class MainWindow : Window
             SystemSummary.Text = $"{info.ProductName} · {info.DisplayVersion} · Build {info.Build}";
             SystemDetails.Text = $"Architecture: {info.Architecture}   |   Administrator: {(info.IsAdministrator ? "Yes" : "No")}   |   Explorer process: {(info.IsExplorerRunning ? "Running" : "Not detected")}";
             SystemSupportNote.Text = info.SupportNote;
-            var assessments = _integrationAssessment.Assess(info);
-            IntegrationStatusText.Text = string.Join(Environment.NewLine, assessments.Select(x => $"{x.Name}: {x.State} — {x.Detail}"));
+            var buildNumber = int.TryParse(info.Build.Split('.')[0], out var parsedBuild) ? parsedBuild : 0;
+            var architecture = info.Architecture.Equals("x64", StringComparison.OrdinalIgnoreCase)
+                ? HostArchitecture.X64
+                : info.Architecture.Equals("arm64", StringComparison.OrdinalIgnoreCase)
+                    ? HostArchitecture.Arm64
+                    : HostArchitecture.Unknown;
+            var host = new HostEnvironment(buildNumber, architecture, info.IsWindows11, info.IsAdministrator);
+            var assessments = IntegrationCatalog.All.Select(integration =>
+            {
+                var compatibility = _integrationCompatibility.Assess(integration, host);
+                var plan = _installPlans.Create(integration, compatibility);
+                var state = plan.Status == InstallPlanStatus.DryRunOnly ? "Preliminary match · dry-run only" : "Blocked";
+                return $"{integration.DisplayName}: {state} — {compatibility.Summary}";
+            });
+            IntegrationStatusText.Text = string.Join(Environment.NewLine, assessments)
+                + Environment.NewLine + "No integration is installed or activated by this assessment.";
         }
         catch (Exception ex)
         {
