@@ -55,8 +55,8 @@ public partial class MainWindow : Window
     {
         if (WindowBackdropCombo is not null)
         {
-            WindowBackdropCombo.SelectedIndex = 0;
-            ApplyWindowBackdrop("mica");
+            var selectedMaterial = (WindowBackdropCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "mica";
+            ApplyWindowBackdrop(selectedMaterial);
         }
     }
 
@@ -193,9 +193,13 @@ public partial class MainWindow : Window
 
         Resources["AccentBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(accent));
         Resources["PanelBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
-        ThemeCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
-        WindowsCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
-        IntegrationCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        var panelBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        ThemeCard.Background = panelBrush;
+        WindowsCard.Background = panelBrush;
+        IntegrationCard.Background = panelBrush;
+        if (BackdropCard is not null) BackdropCard.Background = panelBrush;
+        if (StartCard is not null) StartCard.Background = panelBrush;
+        if (IconCard is not null) IconCard.Background = panelBrush;
         if (PerformanceCard is not null) PerformanceCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         SystemCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         if (ResourceCard is not null) ResourceCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
@@ -577,6 +581,10 @@ public partial class MainWindow : Window
     private void OpenThisPc_Click(object sender, RoutedEventArgs e) => OpenExplorerTarget("shell:MyComputerFolder");
 
     private void OpenDownloads_Click(object sender, RoutedEventArgs e) => OpenExplorerTarget("shell:Downloads");
+
+    private void OpenFolderOptions_Click(object sender, RoutedEventArgs e) => OpenExplorerTarget("shell:FolderOptions");
+
+    private void OpenColorsSettings_Click(object sender, RoutedEventArgs e) => OpenWindowsPage("ms-settings:colors");
 
     private void OpenExplorerTarget(string? target)
     {
