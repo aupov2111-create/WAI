@@ -33,3 +33,9 @@ A future installer must separately implement and test:
 8. no resident polling or startup agent unless the user explicitly opts in and the resource cost is measured.
 
 ExplorerBlurMica is particularly sensitive because its documented setup registers a shell extension DLL and requires elevated rights. It must not be silently installed.
+
+## ExplorerBlurMica release metadata check
+
+The control center can query the official GitHub latest-release API on demand. The check requires the publisher account to be Maplespe, a non-draft/non-prerelease release, the exact x64 archive name, a positive asset size, a 64-character SHA-256 digest published by GitHub, and an HTTPS download URL under the official repository release path.
+
+This validates release metadata and provenance signals only. It does not download the archive, calculate a local file hash, verify a code signature, inspect archive contents, or install/register the DLL. The request runs only after the user presses the check button; there is no polling or background network activity.
