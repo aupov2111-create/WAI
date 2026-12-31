@@ -323,6 +323,10 @@ public partial class MainWindow : Window
             profile.SurfaceOpacity = OpacitySlider.Value / 100.0;
             profile.PreferDarkMode = DarkModeCheck.IsChecked == true;
             profile.EnableWindowsTransparency = TransparencyCheck.IsChecked == true;
+            profile.UseTaskbarAccent = TaskbarAccentCheck.IsChecked == true;
+            profile.AlignTaskbarLeft = (TaskbarAlignmentCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "left";
+            profile.ShowWidgets = WidgetsCheck.IsChecked == true;
+            profile.ShowTaskView = TaskViewCheck.IsChecked == true;
             profile.PerformanceMode = (PerformanceCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Balanced";
             var path = _profiles.Save(profile);
             StatusText.Text = $"Theme profile saved: {path}";
@@ -350,6 +354,11 @@ public partial class MainWindow : Window
             OpacitySlider.Value = Math.Clamp(profile.SurfaceOpacity * 100, 35, 100);
             DarkModeCheck.IsChecked = profile.PreferDarkMode;
             TransparencyCheck.IsChecked = profile.EnableWindowsTransparency;
+            TaskbarAccentCheck.IsChecked = profile.UseTaskbarAccent;
+            TaskbarAlignmentCombo.SelectedItem = TaskbarAlignmentCombo.Items.Cast<ComboBoxItem>()
+                .FirstOrDefault(x => string.Equals(x.Tag?.ToString(), profile.AlignTaskbarLeft ? "left" : "center", StringComparison.OrdinalIgnoreCase));
+            WidgetsCheck.IsChecked = profile.ShowWidgets;
+            TaskViewCheck.IsChecked = profile.ShowTaskView;
             ApplyPreviewTheme(profile.Name);
             StatusText.Text = $"Loaded profile: {profile.Name}";
         }

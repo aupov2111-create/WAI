@@ -10,6 +10,10 @@ public sealed class ThemeProfile
     public double SurfaceOpacity { get; set; } = 0.78;
     public bool PreferDarkMode { get; set; } = true;
     public bool EnableWindowsTransparency { get; set; } = true;
+    public bool UseTaskbarAccent { get; set; }
+    public bool AlignTaskbarLeft { get; set; }
+    public bool ShowWidgets { get; set; } = true;
+    public bool ShowTaskView { get; set; } = true;
     public string PerformanceMode { get; set; } = "Balanced";
 
     public static ThemeProfile GraphiteGlass() => new();

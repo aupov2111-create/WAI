@@ -13,9 +13,20 @@ public sealed class BackupService
     public string Save<T>(T snapshot)
     {
         Directory.CreateDirectory(BackupDirectory);
-        var path = Path.Combine(BackupDirectory, $"settings-{DateTime.Now:yyyyMMdd-HHmmss}.json");
-        File.WriteAllText(path, JsonSerializer.Serialize(snapshot, Options));
-        return path;
+        var fileName = $"settings-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}-{Guid.NewGuid():N}.json";
+        var path = Path.Combine(BackupDirectory, fileName);
+        var temporaryPath = path + ".tmp";
+        try
+        {
+            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(snapshot, Options));
+            File.Move(temporaryPath, path);
+            return path;
+        }
+        catch
+        {
+            if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
+            throw;
+        }
     }
 
     public T? Load<T>(string path)
