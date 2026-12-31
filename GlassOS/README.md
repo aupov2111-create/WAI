@@ -12,7 +12,8 @@ The WPF control center currently includes:
 - reversible Windows dark-mode and transparency settings;
 - JSON backups and restore for the settings GlassOS manages;
 - links to the official upstream projects selected for optional shell effects;
-- a read-only shell integration catalog with Windows-build/architecture/privilege checks, dry-run install plans, and on-demand verification of official ExplorerBlurMica release metadata (no download or installation);
+- a read-only shell integration catalog with Windows-build/architecture/privilege checks and dry-run install plans;
+- on-demand verification of the official ExplorerBlurMica release, explicit x64 ZIP staging with byte-count/SHA-256 verification, and bounded isolated archive inspection with a per-file hash manifest (no installation or DLL registration);
 - read-only Windows diagnostics: edition, display version, build/UBR, architecture, administrator status and Explorer process state;
 - automatic compatibility warning when the detected OS is not identified as Windows 11;
 - conservative, read-only status assessments for the selected shell integrations, based on their upstream documentation.
@@ -45,7 +46,7 @@ GlassOS does not redistribute third-party binaries at this stage. Use only the o
 - [ExplorerBlurMica](https://github.com/Maplespe/ExplorerBlurMica) — blur/Acrylic/Mica for the actual File Explorer; LGPL-3.0. Its documented installation registers a shell extension and requires administrator rights.
 - [TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) — taskbar transparency/Acrylic; GPL-3.0.
 
-These projects have different installation and rollback mechanisms. GlassOS currently only assesses declared prerequisites and generates a dry-run checklist; it does not download, register or execute integrations. See [the integration safety model](docs/integrations/INTEGRATION_SAFETY_MODEL.md).
+These projects have different installation and rollback mechanisms. GlassOS assesses declared prerequisites and generates a dry-run checklist. ExplorerBlurMica is the exception only in that its official ZIP may be downloaded to per-user staging and safely extracted for inspection; no integration is registered, loaded or installed. See [the integration safety model](docs/integrations/INTEGRATION_SAFETY_MODEL.md).
 
 See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for the compatibility notes and installation risks reviewed on 2026-12-31.
 
@@ -54,7 +55,7 @@ See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for 
 - No patching of Windows system binaries.
 - No silent DLL injection or third-party binary installation.
 - Back up managed settings before applying them.
-- Third-party integrations remain manual until their installation and recovery paths are implemented and tested.
+- ExplorerBlurMica staging is inspection-only; no DLL is loaded or registered. Third-party integrations remain uninstalled until their installation and recovery paths are implemented and tested.
 
 ## Roadmap
 
