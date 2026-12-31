@@ -1,0 +1,86 @@
+<Window x:Class="GlassOS.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="GlassOS" Height="720" Width="1120" MinHeight="620" MinWidth="900"
+        WindowStartupLocation="CenterScreen" Background="#FF11151B"
+        Foreground="#FFE8EDF3">
+    <Grid Margin="22">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="#FF1B222B" CornerRadius="20" Padding="18" Margin="0,0,18,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="GLASSOS" FontSize="22" FontWeight="SemiBold" Foreground="#FFC4CFDC"/>
+                    <TextBlock Text="Windows 11 control center" FontSize="11" Foreground="#FF8793A2" Margin="0,3,0,28"/>
+                    <TextBlock Text="PERSONALIZATION" FontSize="10" Foreground="#FF7F8B99" Margin="0,0,0,10"/>
+                    <Button Content="Appearance" HorizontalContentAlignment="Left"/>
+                    <Button Content="Themes" HorizontalContentAlignment="Left"/>
+                    <Button Content="Explorer" HorizontalContentAlignment="Left" IsEnabled="False"/>
+                    <Button Content="Taskbar & Start" HorizontalContentAlignment="Left" IsEnabled="False"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Separator Background="#FF39424E" Margin="0,12"/>
+                    <TextBlock Text="BUILD 0.1 · FOUNDATION" FontSize="10" Foreground="#FF7F8B99"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="Appearance" FontSize="30" FontWeight="SemiBold"/>
+                <TextBlock Text="Set the visual foundation of Windows." Foreground="#FF9AA6B5" Margin="0,5,0,22"/>
+                <Border Background="#FF202731" CornerRadius="18" Padding="22" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Active theme" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="A restrained graphite palette with cool silver highlights." Foreground="#FF9AA6B5" Margin="0,4,0,14"/>
+                        <WrapPanel>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#FF171B22" Margin="0,0,8,0"/>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#FF303946" Margin="0,0,8,0"/>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="#FFA9B7C8" Margin="0,0,8,0"/>
+                            <TextBlock Text="Graphite Glass" VerticalAlignment="Center" Margin="5,0,0,0"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Background="#FF202731" CornerRadius="18" Padding="22" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Windows appearance" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="These options change reversible per-user Windows personalization settings." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <CheckBox x:Name="DarkModeCheck" Content="Use dark mode" IsChecked="True" Margin="0,6" Foreground="#FFE8EDF3"/>
+                        <CheckBox x:Name="TransparencyCheck" Content="Enable Windows transparency" IsChecked="True" Margin="0,6" Foreground="#FFE8EDF3"/>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="Create backup" Click="Backup_Click"/>
+                            <Button Content="Apply settings" Background="#FF64778D" Click="Apply_Click"/>
+                            <Button Content="Restore latest backup" Click="Restore_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="StatusText" Text="Ready. Create a backup before applying changes." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="#FF202731" CornerRadius="18" Padding="22">
+                    <StackPanel>
+                        <TextBlock Text="System integrations" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Not enabled yet — compatibility checks and safe rollback are required first." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="File Explorer" FontWeight="SemiBold"/><TextBlock Text="Blur / acrylic material" Foreground="#FF8793A2" FontSize="11"/></StackPanel>
+                            <TextBlock Grid.Column="1" Text="PLANNED" Foreground="#FFB7A77D" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="10"/>
+                        </Grid>
+                        <Separator Background="#FF39424E" Margin="0,12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="Taskbar & Start" FontWeight="SemiBold"/><TextBlock Text="Translucency and layout" Foreground="#FF8793A2" FontSize="11"/></StackPanel>
+                            <TextBlock Grid.Column="1" Text="PLANNED" Foreground="#FFB7A77D" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="10"/>
+                        </Grid>
+                        <Separator Background="#FF39424E" Margin="0,12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="Icon system" FontWeight="SemiBold"/><TextBlock Text="Monochrome icon themes" Foreground="#FF8793A2" FontSize="11"/></StackPanel>
+                            <TextBlock Grid.Column="1" Text="PLANNED" Foreground="#FFB7A77D" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="10"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>
