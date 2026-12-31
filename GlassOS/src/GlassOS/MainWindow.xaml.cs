@@ -28,9 +28,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplyPerformanceMode("Balanced");
         LoadCurrentWindowsSettings();
         ApplyPreviewTheme("Graphite Glass");
-        ApplyPerformanceMode("Balanced");
         RefreshSystemInfo();
     }
 
