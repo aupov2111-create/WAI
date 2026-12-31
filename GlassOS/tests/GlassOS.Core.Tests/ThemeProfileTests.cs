@@ -32,7 +32,7 @@ public sealed class ThemeProfileTests
     [Fact]
     public void TaskbarPreferences_AreStoredInThemeProfile()
     {
-        var profile = ThemeProfile.GraphiteGlass()
+        var profile = new ThemeProfile
         {
             UseTaskbarAccent = true,
             AlignTaskbarLeft = true,
