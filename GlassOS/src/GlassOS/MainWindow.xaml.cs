@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private readonly IntegrationCompatibilityService _integrationCompatibility = new();
     private readonly InstallPlanFactory _installPlans = new();
     private readonly ExplorerBlurMicaReleaseService _explorerRelease = new();
+    private VerifiedReleaseAsset? _verifiedExplorerAsset;
     private readonly ResourceUsageService _resourceUsage = new();
 
     public MainWindow()
@@ -88,6 +89,8 @@ public partial class MainWindow : Window
         ExplorerReleaseStatusText.Text = "Checking the official GitHub release metadata…";
         try
         {
+            _verifiedExplorerAsset = null;
+            DownloadExplorerReleaseButton.IsEnabled = false;
             var result = await _explorerRelease.CheckLatestAsync();
             if (!result.IsVerified || result.Asset is null)
             {
@@ -96,6 +99,8 @@ public partial class MainWindow : Window
             }
 
             var asset = result.Asset;
+            _verifiedExplorerAsset = asset;
+            DownloadExplorerReleaseButton.IsEnabled = true;
             ExplorerReleaseStatusText.Text =
                 $"{result.Summary}{Environment.NewLine}Asset: {asset.AssetName} · {asset.SizeBytes:N0} bytes"
                 + $"{Environment.NewLine}SHA-256: {asset.Sha256}"
@@ -105,6 +110,34 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             ExplorerReleaseStatusText.Text = $"Release check failed: {ex.Message}";
+        }
+    }
+
+    private async void DownloadExplorerRelease_Click(object sender, RoutedEventArgs e)
+    {
+        if (_verifiedExplorerAsset is null)
+        {
+            ExplorerReleaseStatusText.Text = "Verify the official release metadata first.";
+            DownloadExplorerReleaseButton.IsEnabled = false;
+            return;
+        }
+
+        DownloadExplorerReleaseButton.IsEnabled = false;
+        ExplorerReleaseStatusText.Text = "Downloading the verified official archive and checking its SHA-256…";
+        try
+        {
+            var path = await _explorerRelease.DownloadVerifiedArchiveAsync(_verifiedExplorerAsset);
+            ExplorerReleaseStatusText.Text =
+                $"Archive downloaded and SHA-256 verified.{Environment.NewLine}{path}"
+                + $"{Environment.NewLine}The archive has not been extracted, registered or installed.";
+        }
+        catch (Exception ex)
+        {
+            ExplorerReleaseStatusText.Text = $"Download or integrity verification failed: {ex.Message}";
+        }
+        finally
+        {
+            DownloadExplorerReleaseButton.IsEnabled = _verifiedExplorerAsset is not null;
         }
     }
 
