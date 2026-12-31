@@ -1,4 +1,7 @@
+using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using GlassOS.Core.Services;
 
 namespace GlassOS;
@@ -11,6 +14,34 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ApplyPreviewTheme("Graphite Glass");
+    }
+
+    private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || ThemeCombo.SelectedItem is not ComboBoxItem item) return;
+        ApplyPreviewTheme(item.Content?.ToString() ?? "Graphite Glass");
+    }
+
+    private void ApplyPreviewTheme(string name)
+    {
+        var (canvas, panel, accent, description) = name switch
+        {
+            "Silver Mist" => ("#FF151A20", "#CC2B333E", "#FFC4CCD6", "Pale silver on a cool charcoal base."),
+            "Obsidian" => ("#FF0B0D11", "#CC1C222B", "#FF8FA7C2", "Near-black surfaces with a muted blue accent."),
+            _ => ("#FF11151B", "#CC252C36", "#FFA9B7C8", "Cool silver on graphite.")
+        };
+
+        Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(canvas));
+        Resources["AccentBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(accent));
+        Resources["PanelBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        ThemeDescription.Text = description;
+        OpacityValue.Text = $"{OpacitySlider.Value:0}%";
+    }
+
+    private void OpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (OpacityValue is not null) OpacityValue.Text = $"{e.NewValue:0}%";
     }
 
     private void Backup_Click(object sender, RoutedEventArgs e)
@@ -20,10 +51,7 @@ public partial class MainWindow : Window
             var path = _backups.Save(_appearance.Capture());
             StatusText.Text = $"Backup saved: {path}";
         }
-        catch (Exception ex)
-        {
-            StatusText.Text = $"Backup failed: {ex.Message}";
-        }
+        catch (Exception ex) { StatusText.Text = $"Backup failed: {ex.Message}"; }
     }
 
     private void Apply_Click(object sender, RoutedEventArgs e)
@@ -31,12 +59,9 @@ public partial class MainWindow : Window
         try
         {
             _appearance.Apply(DarkModeCheck.IsChecked == true, TransparencyCheck.IsChecked == true);
-            StatusText.Text = "Windows appearance settings applied. Some shell elements may need a sign-out to refresh.";
+            StatusText.Text = "Windows personalization settings applied. Windows may take a moment to refresh shell surfaces.";
         }
-        catch (Exception ex)
-        {
-            StatusText.Text = $"Could not apply settings: {ex.Message}";
-        }
+        catch (Exception ex) { StatusText.Text = $"Could not apply settings: {ex.Message}"; }
     }
 
     private void Restore_Click(object sender, RoutedEventArgs e)
@@ -44,25 +69,19 @@ public partial class MainWindow : Window
         try
         {
             var latest = _backups.ListBackups().FirstOrDefault();
-            if (latest is null)
-            {
-                StatusText.Text = "No GlassOS backups found.";
-                return;
-            }
-
+            if (latest is null) { StatusText.Text = "No GlassOS backups found."; return; }
             var snapshot = _backups.Load<WindowsAppearanceService.AppearanceSnapshot>(latest);
-            if (snapshot is null)
-            {
-                StatusText.Text = "The selected backup could not be read.";
-                return;
-            }
-
+            if (snapshot is null) { StatusText.Text = "The selected backup could not be read."; return; }
             _appearance.Restore(snapshot);
             StatusText.Text = $"Restored settings from {Path.GetFileName(latest)}.";
         }
-        catch (Exception ex)
-        {
-            StatusText.Text = $"Restore failed: {ex.Message}";
-        }
+        catch (Exception ex) { StatusText.Text = $"Restore failed: {ex.Message}"; }
+    }
+
+    private void OpenProject_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string url } || !Uri.TryCreate(url, UriKind.Absolute, out var uri)) return;
+        try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
+        catch (Exception ex) { StatusText.Text = $"Could not open project page: {ex.Message}"; }
     }
 }
