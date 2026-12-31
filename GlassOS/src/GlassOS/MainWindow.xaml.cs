@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private readonly ThemeProfileStore _profiles = new();
     private readonly WindowsEnvironmentService _environment = new();
     private readonly ShellIntegrationAssessmentService _integrationAssessment = new();
+    private readonly ResourceUsageService _resourceUsage = new();
 
     public MainWindow()
     {
@@ -47,6 +48,7 @@ public partial class MainWindow : Window
         IntegrationCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         if (PerformanceCard is not null) PerformanceCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         SystemCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        if (ResourceCard is not null) ResourceCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         UpdatePanelOpacity();
         ThemeDescription.Text = description;
         OpacityValue.Text = $"{OpacitySlider.Value:0}%";
@@ -60,7 +62,7 @@ public partial class MainWindow : Window
 
     private void UpdatePanelOpacity()
     {
-        var opacity = (byte)Math.Round(Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 0.95) * 255);
+        var opacity = (byte)Math.Round(Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 1.0) * 255);
         var name = (ThemeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString();
         var rgb = name switch
         {
@@ -75,9 +77,27 @@ public partial class MainWindow : Window
         IntegrationCard.Background = brush;
         PerformanceCard.Background = brush;
         SystemCard.Background = brush;
+        ResourceCard.Background = brush;
     }
 
     private void RefreshSystemInfo_Click(object sender, RoutedEventArgs e) => RefreshSystemInfo();
+
+    private void RefreshResources_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var snapshot = _resourceUsage.Capture();
+            WorkingSetText.Text = ResourceUsageSnapshot.FormatMegabytes(snapshot.WorkingSetBytes);
+            PrivateMemoryText.Text = ResourceUsageSnapshot.FormatMegabytes(snapshot.PrivateBytes);
+            ManagedHeapText.Text = ResourceUsageSnapshot.FormatMegabytes(snapshot.ManagedHeapBytes);
+            ResourceSampleTime.Text = $"Snapshot: {DateTime.Now:HH:mm:ss} · GlassOS process only; no background sampling.";
+        }
+        catch (Exception ex)
+        {
+            ResourceSampleTime.Text = $"Resource snapshot unavailable: {ex.Message}";
+        }
+    }
+
 
     private void RefreshSystemInfo()
     {
