@@ -139,7 +139,9 @@
                         <CheckBox x:Name="FileExtensionsCheck" Content="Show file name extensions" IsChecked="True"/>
                         <CheckBox x:Name="HiddenFilesCheck" Content="Show hidden files and folders"/>
                         <CheckBox x:Name="ExplorerThisPcCheck" Content="Open File Explorer to This PC"/>
-                        <TextBlock Text="These settings affect the real Windows File Explorer and are reversible. Protected operating-system files remain hidden." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <CheckBox x:Name="ExplorerCompactViewCheck" Content="Use compact view (denser rows)"/>
+                        <CheckBox x:Name="ExplorerAllFoldersCheck" Content="Show all folders in navigation pane"/>
+                        <TextBlock Text="These settings affect the real Windows File Explorer and are reversible. Compact view reduces spacing; the navigation-pane option shows additional folder roots. Protected operating-system files remain hidden." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <TextBlock Text="Quick access" FontWeight="SemiBold" Foreground="#FFC4CFDC" Margin="0,10,0,2"/>
                         <WrapPanel>
                             <Button Content="Open File Explorer" Click="OpenExplorer_Click"/>
