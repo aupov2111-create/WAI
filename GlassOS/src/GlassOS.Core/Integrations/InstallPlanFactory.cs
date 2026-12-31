@@ -6,7 +6,7 @@ public sealed class InstallPlanFactory
         IntegrationDescriptor integration,
         CompatibilityResult compatibility)
     {
-        var status = compatibility.IsCompatible
+        var status = compatibility.IsCompatible && !integration.IsBlockedByKnownIssue
             ? InstallPlanStatus.DryRunOnly
             : InstallPlanStatus.Blocked;
 
@@ -31,6 +31,8 @@ public sealed class InstallPlanFactory
         {
             integration.InstallRisk,
             integration.RecoveryNote,
+            integration.KnownIssueNote ?? "No specific upstream blocker is recorded in the catalog.",
+            "A recovery gate separately requires a known registry footprint, verified file and registry backups, tested unregistration, tested Explorer recovery, and resolution of upstream blockers.",
             "GlassOS does not execute this plan. CanExecute is permanently false in this development stage."
         };
 
