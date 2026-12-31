@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -32,6 +34,77 @@ public partial class MainWindow : Window
         LoadCurrentWindowsSettings();
         ApplyPreviewTheme("Graphite Glass");
         RefreshSystemInfo();
+    }
+
+    private const int DwmwaSystemBackdropType = 38;
+    private const int DwmwaUseImmersiveDarkMode = 20;
+    private const int DwmwaWindowCornerPreference = 33;
+
+    private enum SystemBackdropType
+    {
+        None = 1,
+        MainWindow = 2,
+        TransientWindow = 3
+    }
+
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(
+        IntPtr hwnd, int attribute, ref int attributeValue, int attributeSize);
+
+    private void Window_SourceInitialized(object? sender, EventArgs e)
+    {
+        if (WindowBackdropCombo is not null)
+        {
+            WindowBackdropCombo.SelectedIndex = 0;
+            ApplyWindowBackdrop("mica");
+        }
+    }
+
+    private void ApplyWindowBackdrop_Click(object sender, RoutedEventArgs e)
+    {
+        var tag = (WindowBackdropCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "mica";
+        ApplyWindowBackdrop(tag);
+    }
+
+    private void ApplyWindowBackdrop(string material)
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621))
+        {
+            BackdropStatusText.Text = "Native system backdrops require Windows 11 22H2 (build 22621) or later. No changes were made.";
+            return;
+        }
+
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero)
+        {
+            BackdropStatusText.Text = "The native window handle is not ready yet.";
+            return;
+        }
+
+        var backdrop = material switch
+        {
+            "acrylic" => (int)SystemBackdropType.TransientWindow,
+            "none" => (int)SystemBackdropType.None,
+            _ => (int)SystemBackdropType.MainWindow
+        };
+        var result = DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdrop, sizeof(int));
+        if (result < 0)
+        {
+            BackdropStatusText.Text = $"Windows rejected the requested material (HRESULT 0x{result:X8}). The current Windows theme remains unchanged.";
+            return;
+        }
+
+        var darkMode = 1;
+        _ = DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref darkMode, sizeof(int));
+        var roundedCorners = 2;
+        _ = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref roundedCorners, sizeof(int));
+
+        BackdropStatusText.Text = material switch
+        {
+            "acrylic" => "Desktop Acrylic requested from DWM for the GlassOS window. Windows may fall back based on power, contrast and system policy.",
+            "none" => "Native DWM backdrop disabled for the GlassOS window.",
+            _ => "Mica requested from DWM for the GlassOS window. Windows controls rendering and may fall back based on system policy."
+        };
     }
 
     private void LoadCurrentWindowsSettings()
