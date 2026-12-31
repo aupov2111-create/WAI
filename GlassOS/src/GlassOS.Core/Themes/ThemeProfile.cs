@@ -18,6 +18,7 @@ public sealed class ThemeProfile
     public bool ShowHiddenFiles { get; set; }
     public bool OpenExplorerToThisPc { get; set; }
     public string PerformanceMode { get; set; } = "Balanced";
+    public string WindowBackdrop { get; set; } = "mica";
 
     public static ThemeProfile GraphiteGlass() => new();
 
