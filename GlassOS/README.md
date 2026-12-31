@@ -12,7 +12,7 @@ The WPF control center currently includes:
 - reversible Windows dark-mode and transparency settings;
 - JSON backups and restore for the settings GlassOS manages;
 - links to the official upstream projects selected for optional shell effects;
-- a read-only shell integration catalog with Windows-build/architecture/privilege checks and dry-run install plans (no installation actions);
+- a read-only shell integration catalog with Windows-build/architecture/privilege checks, dry-run install plans, and on-demand verification of official ExplorerBlurMica release metadata (no download or installation);
 - read-only Windows diagnostics: edition, display version, build/UBR, architecture, administrator status and Explorer process state;
 - automatic compatibility warning when the detected OS is not identified as Windows 11;
 - conservative, read-only status assessments for the selected shell integrations, based on their upstream documentation.
