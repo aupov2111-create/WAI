@@ -458,35 +458,110 @@ public partial class MainWindow : Window
         };
     }
 
+    private ThemeProfile CaptureCurrentProfile()
+    {
+        var name = (ThemeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Graphite Glass";
+        var profile = name switch
+        {
+            "Silver Mist" => ThemeProfile.SilverMist(),
+            "Obsidian" => new ThemeProfile { Name = "Obsidian", BackgroundHex = "#0B0D11", SurfaceHex = "#1C222B", AccentHex = "#8FA7C2" },
+            _ => ThemeProfile.GraphiteGlass()
+        };
+        profile.SurfaceOpacity = OpacitySlider.Value / 100.0;
+        profile.PreferDarkMode = DarkModeCheck.IsChecked == true;
+        profile.EnableWindowsTransparency = TransparencyCheck.IsChecked == true;
+        profile.UseTaskbarAccent = TaskbarAccentCheck.IsChecked == true;
+        profile.AlignTaskbarLeft = (TaskbarAlignmentCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "left";
+        profile.ShowWidgets = WidgetsCheck.IsChecked == true;
+        profile.ShowTaskView = TaskViewCheck.IsChecked == true;
+        profile.ShowFileExtensions = FileExtensionsCheck.IsChecked == true;
+        profile.ShowHiddenFiles = HiddenFilesCheck.IsChecked == true;
+        profile.OpenExplorerToThisPc = ExplorerThisPcCheck.IsChecked == true;
+        profile.ExplorerCompactView = ExplorerCompactViewCheck.IsChecked == true;
+        profile.ExplorerShowAllFolders = ExplorerAllFoldersCheck.IsChecked == true;
+        profile.PerformanceMode = (PerformanceCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Balanced";
+        profile.WindowBackdrop = (WindowBackdropCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "mica";
+        return profile;
+    }
+
     private void SaveProfile_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            var name = (ThemeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Graphite Glass";
-            var profile = name switch
-            {
-                "Silver Mist" => ThemeProfile.SilverMist(),
-                "Obsidian" => new ThemeProfile { Name = "Obsidian", BackgroundHex = "#0B0D11", SurfaceHex = "#1C222B", AccentHex = "#8FA7C2" },
-                _ => ThemeProfile.GraphiteGlass()
-            };
-            profile.SurfaceOpacity = OpacitySlider.Value / 100.0;
-            profile.PreferDarkMode = DarkModeCheck.IsChecked == true;
-            profile.EnableWindowsTransparency = TransparencyCheck.IsChecked == true;
-            profile.UseTaskbarAccent = TaskbarAccentCheck.IsChecked == true;
-            profile.AlignTaskbarLeft = (TaskbarAlignmentCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "left";
-            profile.ShowWidgets = WidgetsCheck.IsChecked == true;
-            profile.ShowTaskView = TaskViewCheck.IsChecked == true;
-            profile.ShowFileExtensions = FileExtensionsCheck.IsChecked == true;
-            profile.ShowHiddenFiles = HiddenFilesCheck.IsChecked == true;
-            profile.OpenExplorerToThisPc = ExplorerThisPcCheck.IsChecked == true;
-            profile.ExplorerCompactView = ExplorerCompactViewCheck.IsChecked == true;
-            profile.ExplorerShowAllFolders = ExplorerAllFoldersCheck.IsChecked == true;
-            profile.PerformanceMode = (PerformanceCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Balanced";
-            profile.WindowBackdrop = (WindowBackdropCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "mica";
-            var path = _profiles.Save(profile);
+            var path = _profiles.Save(CaptureCurrentProfile());
             StatusText.Text = $"Theme profile saved: {path}";
         }
         catch (Exception ex) { StatusText.Text = $"Could not save profile: {ex.Message}"; }
+    }
+
+    private void ExportProfile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export GlassOS theme profile",
+                Filter = "GlassOS theme profile (*.json)|*.json",
+                DefaultExt = ".json",
+                AddExtension = true,
+                FileName = "GlassOS-theme.json"
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            _profiles.Export(CaptureCurrentProfile(), dialog.FileName);
+            StatusText.Text = $"Theme profile exported: {dialog.FileName}";
+        }
+        catch (Exception ex) { StatusText.Text = $"Could not export profile: {ex.Message}"; }
+    }
+
+    private void ImportProfile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Import GlassOS theme profile",
+                Filter = "GlassOS theme profile (*.json)|*.json",
+                CheckFileExists = true,
+                Multiselect = false
+            };
+            if (dialog.ShowDialog(this) != true) return;
+            var profile = _profiles.Import(dialog.FileName);
+            ApplyImportedProfile(profile);
+            StatusText.Text = $"Imported profile '{profile.Name}'. Preview and controls updated; Windows changes only after Apply to Windows.";
+        }
+        catch (Exception ex) { StatusText.Text = $"Could not import profile: {ex.Message}"; }
+    }
+
+    private void ApplyImportedProfile(ThemeProfile profile)
+    {
+        var item = ThemeCombo.Items.Cast<ComboBoxItem>()
+            .FirstOrDefault(x => string.Equals(x.Content?.ToString(), profile.Name, StringComparison.OrdinalIgnoreCase));
+        if (item is null)
+        {
+            item = new ComboBoxItem { Content = profile.Name };
+            ThemeCombo.Items.Add(item);
+        }
+        ThemeCombo.SelectedItem = item;
+        var performanceItem = PerformanceCombo.Items.Cast<ComboBoxItem>()
+            .FirstOrDefault(x => string.Equals(x.Content?.ToString(), profile.PerformanceMode, StringComparison.OrdinalIgnoreCase));
+        if (performanceItem is not null) PerformanceCombo.SelectedItem = performanceItem;
+        OpacitySlider.Value = Math.Clamp(profile.SurfaceOpacity * 100, 35, 100);
+        DarkModeCheck.IsChecked = profile.PreferDarkMode;
+        TransparencyCheck.IsChecked = profile.EnableWindowsTransparency;
+        TaskbarAccentCheck.IsChecked = profile.UseTaskbarAccent;
+        TaskbarAlignmentCombo.SelectedItem = TaskbarAlignmentCombo.Items.Cast<ComboBoxItem>()
+            .FirstOrDefault(x => string.Equals(x.Tag?.ToString(), profile.AlignTaskbarLeft ? "left" : "center", StringComparison.OrdinalIgnoreCase));
+        WidgetsCheck.IsChecked = profile.ShowWidgets;
+        TaskViewCheck.IsChecked = profile.ShowTaskView;
+        FileExtensionsCheck.IsChecked = profile.ShowFileExtensions;
+        HiddenFilesCheck.IsChecked = profile.ShowHiddenFiles;
+        ExplorerThisPcCheck.IsChecked = profile.OpenExplorerToThisPc;
+        ExplorerCompactViewCheck.IsChecked = profile.ExplorerCompactView;
+        ExplorerAllFoldersCheck.IsChecked = profile.ExplorerShowAllFolders;
+        WindowBackdropCombo.SelectedItem = WindowBackdropCombo.Items.Cast<ComboBoxItem>()
+            .FirstOrDefault(x => string.Equals(x.Tag?.ToString(), profile.WindowBackdrop, StringComparison.OrdinalIgnoreCase));
+        ApplyPreviewTheme(profile.Name);
+        ApplyWindowBackdrop(profile.WindowBackdrop);
     }
 
     private void LoadProfile_Click(object sender, RoutedEventArgs e)
