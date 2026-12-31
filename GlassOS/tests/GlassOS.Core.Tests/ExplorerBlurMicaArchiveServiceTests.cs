@@ -68,13 +68,18 @@ public sealed class ExplorerBlurMicaArchiveServiceTests
     }
 
     [Fact]
-    public async Task RejectsExecutableAndScriptPayloads()
+    public async Task HashesButDoesNotExtractExecutableAndScriptPayloads()
     {
-        var zip = CreateZip(("setup.exe", "not-run"), ("install.ps1", "not-run"));
+        var zip = CreateZip(("setup.exe", "not-run"), ("install.ps1", "not-run"), ("config.ini", "safe"));
         try
         {
-            await Assert.ThrowsAsync<InvalidDataException>(() =>
-                new ExplorerBlurMicaArchiveService().ExtractForInspectionAsync(zip, Asset(zip)));
+            var result = await new ExplorerBlurMicaArchiveService().ExtractForInspectionAsync(zip, Asset(zip));
+            Assert.Equal(3, result.Files.Count);
+            Assert.Equal(2, result.Files.Count(x => !x.Extracted));
+            Assert.All(result.Files.Where(x => !x.Extracted), x => Assert.Contains("not extracted", x.Note));
+            Assert.True(File.Exists(Path.Combine(result.ExtractionDirectory, "config.ini")));
+            Assert.False(File.Exists(Path.Combine(result.ExtractionDirectory, "setup.exe")));
+            Assert.False(File.Exists(Path.Combine(result.ExtractionDirectory, "install.ps1")));
         }
         finally { File.Delete(zip); }
     }
