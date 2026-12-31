@@ -63,4 +63,35 @@ public sealed class ThemeProfileTests
         Assert.True(profile.ExplorerShowAllFolders);
         Assert.Equal("acrylic", profile.WindowBackdrop);
     }
+
+    [Fact]
+    public void ProfileStore_ExportsAndImportsRoundTrip()
+    {
+        var store = new GlassOS.Core.Services.ThemeProfileStore();
+        var path = Path.Combine(Path.GetTempPath(), $"glassos-profile-{Guid.NewGuid():N}.json");
+        var original = new ThemeProfile
+        {
+            Name = "Portable Test",
+            SurfaceOpacity = 0.64,
+            ExplorerCompactView = true,
+            ExplorerShowAllFolders = true,
+            WindowBackdrop = "acrylic"
+        };
+
+        try
+        {
+            store.Export(original, path);
+            var imported = store.Import(path);
+
+            Assert.Equal(original.Name, imported.Name);
+            Assert.Equal(original.SurfaceOpacity, imported.SurfaceOpacity);
+            Assert.True(imported.ExplorerCompactView);
+            Assert.True(imported.ExplorerShowAllFolders);
+            Assert.Equal("acrylic", imported.WindowBackdrop);
+        }
+        finally
+        {
+            if (File.Exists(path)) File.Delete(path);
+        }
+    }
 }
