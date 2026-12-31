@@ -19,14 +19,15 @@ public sealed class WindowsAppearanceService
     public AppearanceSnapshot Capture()
     {
         using var key = Registry.CurrentUser.OpenSubKey(PersonalizePath, writable: false);
+        using var advanced = OpenAdvancedReadOnly();
         return new AppearanceSnapshot(
             ReadDword(key, "AppsUseLightTheme"),
             ReadDword(key, "SystemUsesLightTheme"),
             ReadDword(key, "EnableTransparency"),
             ReadDword(key, "ColorPrevalence"),
-            ReadDword(OpenAdvancedReadOnly(), "TaskbarAl"),
-            ReadDword(OpenAdvancedReadOnly(), "TaskbarDa"),
-            ReadDword(OpenAdvancedReadOnly(), "ShowTaskViewButton"));
+            ReadDword(advanced, "TaskbarAl"),
+            ReadDword(advanced, "TaskbarDa"),
+            ReadDword(advanced, "ShowTaskViewButton"));
     }
 
     public void Apply(bool darkMode, bool transparency, bool taskbarAccent, bool alignTaskbarLeft, bool showWidgets, bool showTaskView)
