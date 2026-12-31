@@ -475,6 +475,27 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OpenStartSettings_Click(object sender, RoutedEventArgs e) => OpenWindowsPage("ms-settings:personalization-start");
+
+    private void OpenTaskbarSettings_Click(object sender, RoutedEventArgs e) => OpenWindowsPage("ms-settings:taskbar");
+
+    private void OpenWindowsIconSettings_Click(object sender, RoutedEventArgs e) => OpenWindowsPage("ms-settings:themes");
+
+    private void OpenStartFolder_Click(object sender, RoutedEventArgs e) => OpenExplorerTarget("shell:Start Menu");
+
+    private void OpenWindowsPage(string page)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(page) { UseShellExecute = true });
+            StatusText.Text = $"Opened Windows settings: {page}";
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Could not open Windows settings: {ex.Message}";
+        }
+    }
+
     private void OpenProject_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string url } || !Uri.TryCreate(url, UriKind.Absolute, out var uri)) return;
