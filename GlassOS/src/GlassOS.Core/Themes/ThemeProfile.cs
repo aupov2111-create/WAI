@@ -17,6 +17,8 @@ public sealed class ThemeProfile
     public bool ShowFileExtensions { get; set; } = true;
     public bool ShowHiddenFiles { get; set; }
     public bool OpenExplorerToThisPc { get; set; }
+    public bool ExplorerCompactView { get; set; }
+    public bool ExplorerShowAllFolders { get; set; }
     public string PerformanceMode { get; set; } = "Balanced";
     public string WindowBackdrop { get; set; } = "mica";
 
