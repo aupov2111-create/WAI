@@ -45,6 +45,36 @@ public sealed class IntegrationPlanningTests
     }
 
     [Fact]
+    public void RecoveryGate_RejectsIncompleteEvidence()
+    {
+        var result = new IntegrationRecoveryGate().Evaluate(new RecoveryEvidence(
+            ExactRegistryFootprintKnown: false,
+            FilesystemBackupVerified: false,
+            RegistryBackupVerified: false,
+            UnregistrationTested: false,
+            ExplorerRecoveryTested: false,
+            UpstreamKnownIssuesResolved: false));
+
+        Assert.False(result.IsReady);
+        Assert.Equal(6, result.MissingEvidence.Count);
+    }
+
+    [Fact]
+    public void RecoveryGateAcceptsOnlyCompleteEvidence()
+    {
+        var result = new IntegrationRecoveryGate().Evaluate(new RecoveryEvidence(
+            ExactRegistryFootprintKnown: true,
+            FilesystemBackupVerified: true,
+            RegistryBackupVerified: true,
+            UnregistrationTested: true,
+            ExplorerRecoveryTested: true,
+            UpstreamKnownIssuesResolved: true));
+
+        Assert.True(result.IsReady);
+        Assert.Empty(result.MissingEvidence);
+    }
+
+    [Fact]
     public void InstallPlan_IsAlwaysDryRunAndNeverExecutable()
     {
         var integration = IntegrationCatalog.Find(IntegrationId.ExplorerBlurMica)!;
