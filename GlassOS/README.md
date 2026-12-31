@@ -12,7 +12,8 @@ The WPF control center currently includes:
 - reversible Windows dark-mode and transparency settings;
 - JSON backups and restore for the settings GlassOS manages;
 - links to the official upstream projects selected for optional shell effects;
-- a read-only shell integration catalog with Windows-build/architecture/privilege checks and dry-run install plans;
+- a read-only shell integration catalog with Windows-build/architecture/privilege checks, dry-run plans and a non-bypassable block for ExplorerBlurMica while its upstream crash report remains unresolved;
+- a recovery-readiness gate requiring exact registry-footprint knowledge, verified file/registry backups, tested unregistration, tested Explorer recovery and resolution of upstream issues;
 - on-demand verification of the official ExplorerBlurMica release, explicit x64 ZIP staging with byte-count/SHA-256 verification, and bounded isolated archive inspection with a per-file hash manifest (no installation or DLL registration);
 - read-only Windows diagnostics: edition, display version, build/UBR, architecture, administrator status and Explorer process state;
 - automatic compatibility warning when the detected OS is not identified as Windows 11;
@@ -46,7 +47,7 @@ GlassOS does not redistribute third-party binaries at this stage. Use only the o
 - [ExplorerBlurMica](https://github.com/Maplespe/ExplorerBlurMica) — blur/Acrylic/Mica for the actual File Explorer; LGPL-3.0. Its documented installation registers a shell extension and requires administrator rights.
 - [TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) — taskbar transparency/Acrylic; GPL-3.0.
 
-These projects have different installation and rollback mechanisms. GlassOS assesses declared prerequisites and generates a dry-run checklist. ExplorerBlurMica is the exception only in that its official ZIP may be downloaded to per-user staging and safely extracted for inspection; no integration is registered, loaded or installed. See [the integration safety model](docs/integrations/INTEGRATION_SAFETY_MODEL.md).
+These projects have different installation and rollback mechanisms. GlassOS assesses declared prerequisites and generates a dry-run checklist. ExplorerBlurMica's official ZIP may be staged and inspected, but the integration is currently blocked because upstream issue #295 documents crashes in unrelated NVIDIA software after DLL registration, with a follow-up report after release 2.1.0. No DLL is registered, loaded or installed. See [the integration safety model](docs/integrations/INTEGRATION_SAFETY_MODEL.md) and [the ExplorerBlurMica recovery gate](docs/integrations/EXPLORERBLURMICA_RECOVERY_GATE.md).
 
 See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for the compatibility notes and installation risks reviewed on 2026-12-31.
 
@@ -55,7 +56,9 @@ See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for 
 - No patching of Windows system binaries.
 - No silent DLL injection or third-party binary installation.
 - Back up managed settings before applying them.
-- ExplorerBlurMica staging is inspection-only; no DLL is loaded or registered. Third-party integrations remain uninstalled until their installation and recovery paths are implemented and tested.
+- ExplorerBlurMica is hard-blocked by a known upstream stability report. Staging and ZIP inspection are inspection-only; no DLL is loaded or registered.
+- Never run upstream batch scripts that force-terminate Explorer as part of an unverified installation flow.
+- Third-party integrations remain uninstalled until their installation and recovery paths are implemented and tested.
 
 ## Roadmap
 
