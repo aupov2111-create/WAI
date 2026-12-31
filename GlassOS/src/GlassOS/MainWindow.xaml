@@ -83,8 +83,22 @@
                             <Button Content="Load latest profile" Click="LoadProfile_Click"/>
                         </WrapPanel>
                         <TextBlock Text="GlassOS panel opacity" Foreground="#FFB7C1CE" Margin="0,18,0,0"/>
-                        <Slider x:Name="OpacitySlider" Minimum="35" Maximum="95" Value="78" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OpacitySlider_ValueChanged"/>
+                        <Slider x:Name="OpacitySlider" Minimum="35" Maximum="100" Value="78" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OpacitySlider_ValueChanged"/>
                         <TextBlock x:Name="OpacityValue" Text="78%" Foreground="#FFA9B7C8"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="PerformanceCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Performance profile" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Choose how much visual processing GlassOS should use. Lightweight mode favors opaque surfaces and disables Windows transparency when you explicitly apply settings." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <WrapPanel VerticalAlignment="Center">
+                            <ComboBox x:Name="PerformanceCombo" SelectionChanged="PerformanceCombo_SelectionChanged">
+                                <ComboBoxItem Content="Lightweight" />
+                                <ComboBoxItem Content="Balanced" IsSelected="True"/>
+                                <ComboBoxItem Content="Maximum visuals"/>
+                            </ComboBox>
+                        </WrapPanel>
+                        <TextBlock x:Name="PerformanceDescription" Text="Balanced: moderate translucency, no always-running background service." Foreground="#FFB7C1CE" TextWrapping="Wrap" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
                 <Border x:Name="WindowsCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
