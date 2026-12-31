@@ -28,9 +28,38 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        LoadCurrentWindowsSettings();
         ApplyPreviewTheme("Graphite Glass");
         ApplyPerformanceMode("Balanced");
         RefreshSystemInfo();
+    }
+
+    private void LoadCurrentWindowsSettings()
+    {
+        try
+        {
+            var current = _appearance.Capture();
+            if (current.AppsUseLightTheme.HasValue)
+                DarkModeCheck.IsChecked = current.AppsUseLightTheme.Value == 0;
+            if (current.EnableTransparency.HasValue)
+                TransparencyCheck.IsChecked = current.EnableTransparency.Value != 0;
+            if (current.ColorPrevalence.HasValue)
+                TaskbarAccentCheck.IsChecked = current.ColorPrevalence.Value != 0;
+            if (current.TaskbarAl.HasValue)
+            {
+                var tag = current.TaskbarAl.Value == 0 ? "left" : "center";
+                TaskbarAlignmentCombo.SelectedItem = TaskbarAlignmentCombo.Items.Cast<ComboBoxItem>()
+                    .FirstOrDefault(item => string.Equals(item.Tag?.ToString(), tag, StringComparison.OrdinalIgnoreCase));
+            }
+            if (current.TaskbarDa.HasValue)
+                WidgetsCheck.IsChecked = current.TaskbarDa.Value != 0;
+            if (current.ShowTaskViewButton.HasValue)
+                TaskViewCheck.IsChecked = current.ShowTaskViewButton.Value != 0;
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Could not read current Windows settings; applying changes is still manual. {ex.Message}";
+        }
     }
 
     private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
