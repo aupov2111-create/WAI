@@ -1,5 +1,6 @@
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace GlassOS.Core.Integrations;
@@ -36,6 +37,70 @@ public sealed class ExplorerBlurMicaReleaseService
         response.EnsureSuccessStatusCode();
         var json = await response.Content.ReadAsStringAsync(cancellationToken);
         return ValidateReleaseMetadata(json);
+    }
+
+    public async Task<string> DownloadVerifiedArchiveAsync(
+        VerifiedReleaseAsset asset,
+        CancellationToken cancellationToken = default)
+    {
+        if (asset.AssetName != "Release_x64.zip"
+            || asset.DownloadUri.Scheme != Uri.UriSchemeHttps
+            || !string.Equals(asset.DownloadUri.Host, "github.com", StringComparison.OrdinalIgnoreCase)
+            || !asset.DownloadUri.AbsolutePath.StartsWith("/Maplespe/ExplorerBlurMica/releases/download/", StringComparison.Ordinal)
+            || asset.SizeBytes <= 0
+            || asset.SizeBytes > 25 * 1024 * 1024
+            || asset.Sha256.Length != 64
+            || !asset.Sha256.All(Uri.IsHexDigit))
+            throw new InvalidOperationException("The release asset did not pass the staging policy.");
+
+        var directory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "GlassOS", "Staging");
+        Directory.CreateDirectory(directory);
+
+        var safeTag = string.Concat(asset.Tag.Where(char.IsLetterOrDigit).Take(24));
+        var destination = Path.Combine(directory, $"ExplorerBlurMica-{safeTag}-x64.zip");
+        var temporary = destination + ".download";
+
+        try
+        {
+            using var response = await Client.GetAsync(asset.DownloadUri, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+            response.EnsureSuccessStatusCode();
+
+            await using (var input = await response.Content.ReadAsStreamAsync(cancellationToken))
+            await using (var output = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+            {
+                var buffer = new byte[81920];
+                long total = 0;
+                int read;
+                while ((read = await input.ReadAsync(buffer, cancellationToken)) > 0)
+                {
+                    total += read;
+                    if (total > asset.SizeBytes || total > 25 * 1024 * 1024)
+                        throw new InvalidDataException("The downloaded archive exceeded its published or configured size limit.");
+                    await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                }
+                await output.FlushAsync(cancellationToken);
+                if (total != asset.SizeBytes)
+                    throw new InvalidDataException("The downloaded archive size does not match the official release metadata.");
+            }
+
+            await using var verifyStream = File.OpenRead(temporary);
+            var actualHash = Convert.ToHexString(await SHA256.HashDataAsync(verifyStream, cancellationToken)).ToLowerInvariant();
+            if (!CryptographicOperations.FixedTimeEquals(
+                Convert.FromHexString(actualHash),
+                Convert.FromHexString(asset.Sha256)))
+                throw new InvalidDataException("The downloaded archive SHA-256 does not match the official release digest.");
+
+            File.Move(temporary, destination, overwrite: true);
+            return destination;
+        }
+        catch
+        {
+            if (File.Exists(temporary))
+                File.Delete(temporary);
+            throw;
+        }
     }
 
     public static ReleaseVerificationResult ValidateReleaseMetadata(string json)
