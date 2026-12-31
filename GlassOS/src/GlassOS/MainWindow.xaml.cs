@@ -51,10 +51,19 @@ public partial class MainWindow : Window
 
     private void UpdatePanelOpacity()
     {
-        var opacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 0.95);
-        ThemeCard.Opacity = opacity;
-        WindowsCard.Opacity = opacity;
-        IntegrationCard.Opacity = opacity;
+        var opacity = (byte)Math.Round(Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 0.95) * 255);
+        var name = (ThemeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString();
+        var rgb = name switch
+        {
+            "Silver Mist" => "#FF2B333E",
+            "Obsidian" => "#FF1C222B",
+            _ => "#FF252C36"
+        };
+        var baseColor = (Color)ColorConverter.ConvertFromString(rgb);
+        var brush = new SolidColorBrush(Color.FromArgb(opacity, baseColor.R, baseColor.G, baseColor.B));
+        ThemeCard.Background = brush;
+        WindowsCard.Background = brush;
+        IntegrationCard.Background = brush;
     }
 
     private void Backup_Click(object sender, RoutedEventArgs e)
