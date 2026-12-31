@@ -165,6 +165,10 @@ public partial class MainWindow : Window
                 HiddenFilesCheck.IsChecked = current.HiddenFiles.Value == 1;
             if (current.LaunchTo.HasValue)
                 ExplorerThisPcCheck.IsChecked = current.LaunchTo.Value == 1;
+            if (current.UseCompactMode.HasValue)
+                ExplorerCompactViewCheck.IsChecked = current.UseCompactMode.Value != 0;
+            if (current.NavPaneShowAllFolders.HasValue)
+                ExplorerAllFoldersCheck.IsChecked = current.NavPaneShowAllFolders.Value != 0;
         }
         catch (Exception ex)
         {
@@ -471,6 +475,8 @@ public partial class MainWindow : Window
             profile.ShowFileExtensions = FileExtensionsCheck.IsChecked == true;
             profile.ShowHiddenFiles = HiddenFilesCheck.IsChecked == true;
             profile.OpenExplorerToThisPc = ExplorerThisPcCheck.IsChecked == true;
+            profile.ExplorerCompactView = ExplorerCompactViewCheck.IsChecked == true;
+            profile.ExplorerShowAllFolders = ExplorerAllFoldersCheck.IsChecked == true;
             profile.PerformanceMode = (PerformanceCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Balanced";
             profile.WindowBackdrop = (WindowBackdropCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "mica";
             var path = _profiles.Save(profile);
@@ -507,6 +513,8 @@ public partial class MainWindow : Window
             FileExtensionsCheck.IsChecked = profile.ShowFileExtensions;
             HiddenFilesCheck.IsChecked = profile.ShowHiddenFiles;
             ExplorerThisPcCheck.IsChecked = profile.OpenExplorerToThisPc;
+            ExplorerCompactViewCheck.IsChecked = profile.ExplorerCompactView;
+            ExplorerAllFoldersCheck.IsChecked = profile.ExplorerShowAllFolders;
             WindowBackdropCombo.SelectedItem = WindowBackdropCombo.Items.Cast<ComboBoxItem>()
                 .FirstOrDefault(x => string.Equals(x.Tag?.ToString(), profile.WindowBackdrop, StringComparison.OrdinalIgnoreCase))
                 ?? WindowBackdropCombo.Items.Cast<ComboBoxItem>().FirstOrDefault(x => x.Tag?.ToString() == "mica");
@@ -542,7 +550,9 @@ public partial class MainWindow : Window
                 TaskViewCheck.IsChecked == true,
                 FileExtensionsCheck.IsChecked == true,
                 HiddenFilesCheck.IsChecked == true,
-                ExplorerThisPcCheck.IsChecked == true);
+                ExplorerThisPcCheck.IsChecked == true,
+                ExplorerCompactViewCheck.IsChecked == true,
+                ExplorerAllFoldersCheck.IsChecked == true);
             StatusText.Text = $"Settings applied. Automatic backup: {Path.GetFileName(backupPath)}. Windows may take a moment to refresh shell surfaces.";
         }
         catch (Exception ex) { StatusText.Text = $"Could not apply settings: {ex.Message}"; }
