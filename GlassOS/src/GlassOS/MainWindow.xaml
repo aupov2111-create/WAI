@@ -165,6 +165,14 @@
                             <StackPanel><TextBlock Text="TranslucentTB" FontWeight="SemiBold"/><TextBlock Text="Taskbar transparency and acrylic appearance" Foreground="#FF8793A2" FontSize="11"/></StackPanel>
                             <Button Grid.Column="1" Content="Official project" Tag="https://github.com/TranslucentTB/TranslucentTB" Click="OpenProject_Click"/>
                         </Grid>
+                        <Separator Background="#FF39424E" Margin="0,14"/>
+                        <TextBlock Text="TranslucentTB · optional taskbar module" FontWeight="SemiBold"/>
+                        <TextBlock Text="Upstream release verification and SHA-256 checked portable package. The app runs in the user session while enabled; startup is never enabled by GlassOS." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <WrapPanel>
+                            <Button Content="Verify latest release" Click="CheckTranslucentTbRelease_Click"/>
+                            <Button x:Name="DownloadTranslucentTbButton" Content="Download verified x64 ZIP" IsEnabled="False" Click="DownloadTranslucentTbRelease_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="TranslucentTbStatusText" Text="Not checked. No background taskbar app is running." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         <TextBlock Text="ExplorerBlurMica is currently BLOCKED: upstream issue #295 documents crashes in NVIDIA software after DLL registration, and a November 2026 follow-up reports the same error after release 2.1.0. ZIP staging is inspection-only. GlassOS will not register this DLL or force-restart Explorer." Foreground="#FFFFC27A" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,0"/>
                     </StackPanel>
                 </Border>

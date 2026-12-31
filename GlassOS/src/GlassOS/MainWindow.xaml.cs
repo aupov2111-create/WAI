@@ -21,6 +21,8 @@ public partial class MainWindow : Window
     private VerifiedReleaseAsset? _verifiedExplorerAsset;
     private string? _stagedExplorerArchivePath;
     private readonly ExplorerBlurMicaArchiveService _explorerArchive = new();
+    private readonly TranslucentTbReleaseService _translucentTbRelease = new();
+    private VerifiedReleaseAsset? _verifiedTranslucentTbAsset;
     private readonly ResourceUsageService _resourceUsage = new();
 
     public MainWindow()
@@ -145,6 +147,62 @@ public partial class MainWindow : Window
         }
     }
 
+
+    private async void CheckTranslucentTbRelease_Click(object sender, RoutedEventArgs e)
+    {
+        TranslucentTbStatusText.Text = "Checking the official TranslucentTB GitHub release…";
+        DownloadTranslucentTbButton.IsEnabled = false;
+        _verifiedTranslucentTbAsset = null;
+        try
+        {
+            var result = await _translucentTbRelease.CheckLatestAsync();
+            if (!result.IsVerified || result.Asset is null)
+            {
+                TranslucentTbStatusText.Text = result.Summary;
+                return;
+            }
+
+            _verifiedTranslucentTbAsset = result.Asset;
+            DownloadTranslucentTbButton.IsEnabled = true;
+            TranslucentTbStatusText.Text =
+                $"{result.Summary}{Environment.NewLine}Asset: {result.Asset.AssetName} · {result.Asset.SizeBytes:N0} bytes"
+                + $"{Environment.NewLine}SHA-256: {result.Asset.Sha256}"
+                + $"{Environment.NewLine}Published: {result.Asset.PublishedAt:yyyy-MM-dd}"
+                + $"{Environment.NewLine}No app is running and startup has not been enabled.";
+        }
+        catch (Exception ex)
+        {
+            TranslucentTbStatusText.Text = $"Release check failed: {ex.Message}";
+        }
+    }
+
+    private async void DownloadTranslucentTbRelease_Click(object sender, RoutedEventArgs e)
+    {
+        if (_verifiedTranslucentTbAsset is null)
+        {
+            TranslucentTbStatusText.Text = "Verify the official release metadata first.";
+            DownloadTranslucentTbButton.IsEnabled = false;
+            return;
+        }
+
+        DownloadTranslucentTbButton.IsEnabled = false;
+        TranslucentTbStatusText.Text = "Downloading the official portable package and checking its SHA-256…";
+        try
+        {
+            var path = await _translucentTbRelease.DownloadVerifiedArchiveAsync(_verifiedTranslucentTbAsset);
+            TranslucentTbStatusText.Text =
+                $"Package downloaded and SHA-256 verified.{Environment.NewLine}{path}"
+                + $"{Environment.NewLine}Nothing was extracted, launched or added to startup. Run it manually only if you choose to.";
+        }
+        catch (Exception ex)
+        {
+            TranslucentTbStatusText.Text = $"Download or integrity verification failed: {ex.Message}";
+        }
+        finally
+        {
+            DownloadTranslucentTbButton.IsEnabled = _verifiedTranslucentTbAsset is not null;
+        }
+    }
 
     private async void InspectExplorerArchive_Click(object sender, RoutedEventArgs e)
     {

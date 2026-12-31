@@ -43,10 +43,10 @@ public static class IntegrationCatalog
             X64Only,
             false,
             false,
-            "User-session taskbar customization; behavior can vary between Windows releases.",
-            "Exit the app or uninstall it through its official distribution channel.")
+            "Optional user-session tray application. Upstream describes a few MB of RAM and almost no CPU use; it remains resident while enabled and may interact with the Windows taskbar implementation.",
+            "Exit TranslucentTB from its tray menu or uninstall it through its official distribution channel. GlassOS does not add it to startup; enable startup only manually if desired.")
     ];
-
+    
     public static IntegrationDescriptor? Find(IntegrationId id) =>
         All.FirstOrDefault(item => item.Id == id);
 }

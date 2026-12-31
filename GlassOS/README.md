@@ -45,7 +45,7 @@ GlassOS does not redistribute third-party binaries at this stage. Use only the o
 
 - [DWMBlurGlass](https://github.com/Maplespe/DWMBlurGlass) — global title-bar blur/material effects; LGPL-3.0. Upstream warns against unofficial downloads and notes that some blur methods may not work on Insider builds.
 - [ExplorerBlurMica](https://github.com/Maplespe/ExplorerBlurMica) — blur/Acrylic/Mica for the actual File Explorer; LGPL-3.0. Its documented installation registers a shell extension and requires administrator rights.
-- [TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) — taskbar transparency/Acrylic; GPL-3.0.
+- [TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) — taskbar transparency/Acrylic; GPL-3.0. GlassOS can verify the official latest release metadata and stage the x64 portable ZIP after checking the published SHA-256. It does not launch the app, enable startup or keep a resident taskbar process running. Upstream describes a few MB of RAM and almost no CPU use; actual usage must be measured on the target machine.
 
 These projects have different installation and rollback mechanisms. GlassOS assesses declared prerequisites and generates a dry-run checklist. ExplorerBlurMica's official ZIP may be staged and inspected, but the integration is currently blocked because upstream issue #295 documents crashes in unrelated NVIDIA software after DLL registration, with a follow-up report after release 2.1.0. No DLL is registered, loaded or installed. See [the integration safety model](docs/integrations/INTEGRATION_SAFETY_MODEL.md) and [the ExplorerBlurMica recovery gate](docs/integrations/EXPLORERBLURMICA_RECOVERY_GATE.md).
 
@@ -58,6 +58,7 @@ See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for 
 - Back up managed settings before applying them.
 - ExplorerBlurMica is hard-blocked by a known upstream stability report. Staging and ZIP inspection are inspection-only; no DLL is loaded or registered.
 - Never run upstream batch scripts that force-terminate Explorer as part of an unverified installation flow.
+- TranslucentTB is an optional user-session application, not a built-in Windows effect. Its process remains resident while active; GlassOS only stages a verified package and never launches it or enables startup.
 - Third-party integrations remain uninstalled until their installation and recovery paths are implemented and tested.
 
 ## Roadmap
