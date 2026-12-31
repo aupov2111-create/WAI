@@ -20,15 +20,16 @@ public sealed class IntegrationPlanningTests
     }
 
     [Fact]
-    public void ExplorerBlurMica_AllowsPreliminaryX64Windows11Match()
+    public void ExplorerBlurMica_RemainsBlockedDespiteMatchingHostBecauseUpstreamIssueIsOpen()
     {
         var integration = IntegrationCatalog.Find(IntegrationId.ExplorerBlurMica)!;
         var host = new HostEnvironment(22631, HostArchitecture.X64, true, true);
 
         var result = _compatibility.Assess(integration, host);
 
-        Assert.True(result.IsCompatible);
-        Assert.Contains("Preliminary", result.Summary);
+        Assert.False(result.IsCompatible);
+        Assert.Contains("known upstream stability issue", result.Summary);
+        Assert.Contains(result.Warnings, warning => warning.Contains("issue #295"));
     }
 
     [Fact]
@@ -50,7 +51,7 @@ public sealed class IntegrationPlanningTests
         var compatibility = new CompatibilityResult(true, "Preliminary match", []);
         var plan = new InstallPlanFactory().Create(integration, compatibility);
 
-        Assert.Equal(InstallPlanStatus.DryRunOnly, plan.Status);
+        Assert.Equal(InstallPlanStatus.Blocked, plan.Status);
         Assert.False(plan.CanExecute);
         Assert.Contains(plan.PlannedSteps, step => step.Contains("No DLL registration"));
     }
