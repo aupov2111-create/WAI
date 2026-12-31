@@ -13,11 +13,13 @@ public partial class MainWindow : Window
     private readonly WindowsAppearanceService _appearance = new();
     private readonly BackupService _backups = new();
     private readonly ThemeProfileStore _profiles = new();
+    private readonly WindowsEnvironmentService _environment = new();
 
     public MainWindow()
     {
         InitializeComponent();
         ApplyPreviewTheme("Graphite Glass");
+        RefreshSystemInfo();
     }
 
     private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -41,6 +43,7 @@ public partial class MainWindow : Window
         ThemeCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         WindowsCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         IntegrationCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        SystemCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         UpdatePanelOpacity();
         ThemeDescription.Text = description;
         OpacityValue.Text = $"{OpacitySlider.Value:0}%";
@@ -67,6 +70,26 @@ public partial class MainWindow : Window
         ThemeCard.Background = brush;
         WindowsCard.Background = brush;
         IntegrationCard.Background = brush;
+        SystemCard.Background = brush;
+    }
+
+    private void RefreshSystemInfo_Click(object sender, RoutedEventArgs e) => RefreshSystemInfo();
+
+    private void RefreshSystemInfo()
+    {
+        try
+        {
+            var info = _environment.Detect();
+            SystemSummary.Text = $"{info.ProductName} · {info.DisplayVersion} · Build {info.Build}";
+            SystemDetails.Text = $"Architecture: {info.Architecture}   |   Administrator: {(info.IsAdministrator ? "Yes" : "No")}   |   Explorer process: {(info.IsExplorerRunning ? "Running" : "Not detected")}";
+            SystemSupportNote.Text = info.SupportNote;
+        }
+        catch (Exception ex)
+        {
+            SystemSummary.Text = "Could not read Windows information.";
+            SystemDetails.Text = ex.Message;
+            SystemSupportNote.Text = "No system changes were made.";
+        }
     }
 
     private void SaveProfile_Click(object sender, RoutedEventArgs e)
