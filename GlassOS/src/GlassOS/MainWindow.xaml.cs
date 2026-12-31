@@ -14,6 +14,7 @@ public partial class MainWindow : Window
     private readonly BackupService _backups = new();
     private readonly ThemeProfileStore _profiles = new();
     private readonly WindowsEnvironmentService _environment = new();
+    private readonly ShellIntegrationAssessmentService _integrationAssessment = new();
 
     public MainWindow()
     {
@@ -83,12 +84,15 @@ public partial class MainWindow : Window
             SystemSummary.Text = $"{info.ProductName} · {info.DisplayVersion} · Build {info.Build}";
             SystemDetails.Text = $"Architecture: {info.Architecture}   |   Administrator: {(info.IsAdministrator ? "Yes" : "No")}   |   Explorer process: {(info.IsExplorerRunning ? "Running" : "Not detected")}";
             SystemSupportNote.Text = info.SupportNote;
+            var assessments = _integrationAssessment.Assess(info);
+            IntegrationStatusText.Text = string.Join(Environment.NewLine, assessments.Select(x => $"{x.Name}: {x.State} — {x.Detail}"));
         }
         catch (Exception ex)
         {
             SystemSummary.Text = "Could not read Windows information.";
             SystemDetails.Text = ex.Message;
             SystemSupportNote.Text = "No system changes were made.";
+            IntegrationStatusText.Text = "Compatibility assessment unavailable. Integrations remain manual and inactive.";
         }
     }
 
