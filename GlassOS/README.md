@@ -11,7 +11,9 @@ The WPF control center currently includes:
 - manual resource snapshot showing GlassOS working set, private memory and managed .NET heap;
 - reversible Windows dark-mode and transparency settings;
 - reversible native taskbar settings: center/left alignment, accent-color tint, Widgets and Task View visibility;
-- a native Start-menu control panel that opens the supported Windows 11 Start, taskbar and icon Settings pages without undocumented registry edits or shell replacement;\n- a cool-silver monochrome icon preview for the GlassOS interface (no system icon resources or file associations are modified);\n- real File Explorer preferences: show file extensions, show hidden files (protected OS files stay hidden), and choose This PC or Home as the Explorer launch location;
+- a native Start-menu control panel that opens the supported Windows 11 Start, taskbar and icon Settings pages without undocumented registry edits or shell replacement;
+- a cool-silver monochrome icon preview for the GlassOS interface (no system icon resources or file associations are modified);
+- real File Explorer preferences: show file extensions, show hidden files (protected OS files stay hidden), and choose This PC or Home as the Explorer launch location;
 - JSON backups and restore for all settings GlassOS manages, including taskbar and File Explorer values;
 - links to the official upstream projects selected for optional shell effects;
 - a read-only shell integration catalog with Windows-build/architecture/privilege checks, dry-run plans and a non-bypassable block for ExplorerBlurMica while its upstream crash report remains unresolved;
