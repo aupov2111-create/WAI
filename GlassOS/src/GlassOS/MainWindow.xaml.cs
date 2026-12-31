@@ -35,6 +35,10 @@ public partial class MainWindow : Window
         Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(canvas));
         Resources["AccentBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(accent));
         Resources["PanelBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        ThemeCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        WindowsCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        IntegrationCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        UpdatePanelOpacity();
         ThemeDescription.Text = description;
         OpacityValue.Text = $"{OpacitySlider.Value:0}%";
     }
@@ -42,6 +46,15 @@ public partial class MainWindow : Window
     private void OpacitySlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (OpacityValue is not null) OpacityValue.Text = $"{e.NewValue:0}%";
+        if (IsLoaded) UpdatePanelOpacity();
+    }
+
+    private void UpdatePanelOpacity()
+    {
+        var opacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.35, 0.95);
+        ThemeCard.Opacity = opacity;
+        WindowsCard.Opacity = opacity;
+        IntegrationCard.Opacity = opacity;
     }
 
     private void Backup_Click(object sender, RoutedEventArgs e)
