@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 
 namespace GlassOS.Core.Integrations;
 
-public sealed record StagedArchiveFile(string RelativePath, long SizeBytes, string Sha256);
+public sealed record StagedArchiveFile(string RelativePath, long SizeBytes, string Sha256, bool Extracted = true, string? Note = null);
 public sealed record ArchiveInspectionResult(string ExtractionDirectory, IReadOnlyList<StagedArchiveFile> Files);
 
 public sealed class ExplorerBlurMicaArchiveService
@@ -15,7 +15,8 @@ public sealed class ExplorerBlurMicaArchiveService
     private static readonly HashSet<string> ForbiddenExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".exe", ".com", ".scr", ".msi", ".bat", ".cmd", ".ps1", ".psm1",
-        ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta"
+        ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta",
+        ".reg", ".lnk", ".url", ".msix", ".appx", ".appxbundle", ".msixbundle", ".msp", ".mst"
     };
 
     public async Task<ArchiveInspectionResult> ExtractForInspectionAsync(
@@ -89,13 +90,34 @@ public sealed class ExplorerBlurMicaArchiveService
                     continue;
                 }
 
-                if (ForbiddenExtensions.Contains(Path.GetExtension(relative)))
-                    throw new InvalidDataException($"Executable or script content is not extracted: {relative}");
                 if (entry.Length < 0 || entry.Length > MaxEntryBytes)
                     throw new InvalidDataException($"Entry exceeds the 10 MiB limit: {relative}");
                 totalBytes = checked(totalBytes + entry.Length);
                 if (totalBytes > MaxTotalBytes)
                     throw new InvalidDataException("Archive exceeds the 20 MiB expanded-content limit.");
+
+                var blockedPayload = ForbiddenExtensions.Contains(Path.GetExtension(relative));
+                if (blockedPayload)
+                {
+                    await using var blockedInput = entry.Open();
+                    using var blockedHash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                    var blockedBuffer = new byte[81920];
+                    long blockedBytes = 0;
+                    int blockedRead;
+                    while ((blockedRead = await blockedInput.ReadAsync(blockedBuffer, cancellationToken)) > 0)
+                    {
+                        blockedBytes += blockedRead;
+                        if (blockedBytes > entry.Length || blockedBytes > MaxEntryBytes)
+                            throw new InvalidDataException($"Blocked entry expanded beyond its declared size: {relative}");
+                        blockedHash.AppendData(blockedBuffer, 0, blockedRead);
+                    }
+                    if (blockedBytes != entry.Length)
+                        throw new InvalidDataException($"Blocked entry size did not match its ZIP metadata: {relative}");
+                    manifest.Add(new(relative, blockedBytes,
+                        Convert.ToHexString(blockedHash.GetHashAndReset()).ToLowerInvariant(),
+                        false, "Executable, script, registry-import or shortcut payload was hashed but not extracted."));
+                    continue;
+                }
 
                 Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
                 await using var input = entry.Open();
