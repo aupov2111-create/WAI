@@ -125,6 +125,12 @@
                         <CheckBox x:Name="HiddenFilesCheck" Content="Show hidden files and folders"/>
                         <CheckBox x:Name="ExplorerThisPcCheck" Content="Open File Explorer to This PC"/>
                         <TextBlock Text="These settings affect the real Windows File Explorer and are reversible. Protected operating-system files remain hidden." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <TextBlock Text="Quick access" FontWeight="SemiBold" Foreground="#FFC4CFDC" Margin="0,10,0,2"/>
+                        <WrapPanel>
+                            <Button Content="Open File Explorer" Click="OpenExplorer_Click"/>
+                            <Button Content="This PC" Click="OpenThisPc_Click"/>
+                            <Button Content="Downloads" Click="OpenDownloads_Click"/>
+                        </WrapPanel>
                         <TextBlock Text="These are reversible Windows per-user settings. Some changes may require signing out or restarting Explorer; GlassOS will not force-restart it." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <WrapPanel Margin="0,10,0,0">
                             <Button Content="Create backup" Click="Backup_Click"/>

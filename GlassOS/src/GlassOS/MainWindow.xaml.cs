@@ -451,6 +451,30 @@ public partial class MainWindow : Window
         catch (Exception ex) { StatusText.Text = $"Restore failed: {ex.Message}"; }
     }
 
+    private void OpenExplorer_Click(object sender, RoutedEventArgs e) => OpenExplorerTarget(null);
+
+    private void OpenThisPc_Click(object sender, RoutedEventArgs e) => OpenExplorerTarget("shell:MyComputerFolder");
+
+    private void OpenDownloads_Click(object sender, RoutedEventArgs e) => OpenExplorerTarget("shell:Downloads");
+
+    private void OpenExplorerTarget(string? target)
+    {
+        try
+        {
+            var start = new ProcessStartInfo
+            {
+                FileName = "explorer.exe",
+                UseShellExecute = true
+            };
+            if (!string.IsNullOrWhiteSpace(target)) start.Arguments = target;
+            Process.Start(start);
+        }
+        catch (Exception ex)
+        {
+            StatusText.Text = $"Could not open File Explorer: {ex.Message}";
+        }
+    }
+
     private void OpenProject_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: string url } || !Uri.TryCreate(url, UriKind.Absolute, out var uri)) return;
