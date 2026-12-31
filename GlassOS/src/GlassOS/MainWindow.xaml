@@ -142,7 +142,7 @@
                 <Border x:Name="IntegrationCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Liquid Glass components" FontSize="18" FontWeight="SemiBold"/>
-                        <TextBlock Text="Official upstream projects. GlassOS will manage these as optional adapters; it will not silently inject DLLs or install unsigned binaries." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                        <TextBlock Text="Official upstream projects. GlassOS will not silently inject DLLs or install opaque binaries. Known upstream stability issues block unsafe integrations." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,14"/>
                         <TextBlock x:Name="IntegrationStatusText" Text="Compatibility has not been checked yet." Foreground="#FFC4CCD6" TextWrapping="Wrap" Margin="0,0,0,14"/>
                         <Button Content="Verify official ExplorerBlurMica release" HorizontalAlignment="Left" Padding="14,8" Margin="0,0,0,8" Click="CheckExplorerRelease_Click"/>
                         <Button x:Name="DownloadExplorerReleaseButton" Content="Download and verify x64 package" HorizontalAlignment="Left" Padding="14,8" Margin="0,0,0,8" IsEnabled="False" Click="DownloadExplorerRelease_Click"/>
@@ -165,7 +165,7 @@
                             <StackPanel><TextBlock Text="TranslucentTB" FontWeight="SemiBold"/><TextBlock Text="Taskbar transparency and acrylic appearance" Foreground="#FF8793A2" FontSize="11"/></StackPanel>
                             <Button Grid.Column="1" Content="Official project" Tag="https://github.com/TranslucentTB/TranslucentTB" Click="OpenProject_Click"/>
                         </Grid>
-                        <TextBlock Text="These components are not installed or controlled yet. Check the upstream release notes and compatibility before installation." Foreground="#FFB7A77D" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                        <TextBlock Text="ExplorerBlurMica is currently BLOCKED: upstream issue #295 documents crashes in NVIDIA software after DLL registration, and a November 2026 follow-up reports the same error after release 2.1.0. ZIP staging is inspection-only. GlassOS will not register this DLL or force-restart Explorer." Foreground="#FFFFC27A" FontSize="11" TextWrapping="Wrap" Margin="0,14,0,0"/>
                     </StackPanel>
                 </Border>
                 <TextBlock Text="Explorer, taskbar, Start menu and icon replacement are being developed as separate rollback-capable modules." Foreground="#FF7F8B99" TextWrapping="Wrap" Margin="2,0,0,20"/>
