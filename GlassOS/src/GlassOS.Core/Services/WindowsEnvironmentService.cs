@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Security.Principal;
+using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace GlassOS.Core.Services;
@@ -36,7 +37,13 @@ public sealed class WindowsEnvironmentService
             product,
             display,
             fullBuild,
-            Environment.Is64BitOperatingSystem ? "x64" : "x86",
+            RuntimeInformation.OSArchitecture switch
+            {
+                Architecture.X64 => "x64",
+                Architecture.Arm64 => "arm64",
+                Architecture.X86 => "x86",
+                _ => "unknown"
+            },
             isAdmin,
             Process.GetProcessesByName("explorer").Length > 0,
             isWindows11,
