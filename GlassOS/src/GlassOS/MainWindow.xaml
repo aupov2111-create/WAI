@@ -33,7 +33,7 @@
             <Setter Property="MinWidth" Value="220"/>
             <Setter Property="Padding" Value="8"/>
             <Setter Property="Background" Value="#FF303946"/>
-            <Setter Property="Foreground" Value="#FF17202A"/>
+            <Setter Property="Foreground" Value="#FFE8EDF3"/>
         </Style>
         <Style TargetType="Slider">
             <Setter Property="Margin" Value="0,12,0,8"/>
