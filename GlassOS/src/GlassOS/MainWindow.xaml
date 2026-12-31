@@ -52,7 +52,7 @@
                     </Border>
                     <TextBlock Text="◌   Theme profiles" Foreground="#FFB7C1CE" Margin="12,13"/>
                     <TextBlock Text="▤   File Explorer" Foreground="#FF7F8B99" Margin="12,13"/>
-                    <TextBlock Text="▥   Taskbar & Start" Foreground="#FF7F8B99" Margin="12,13"/>
+                    <TextBlock Text="▥   Taskbar &amp; Start" Foreground="#FF7F8B99" Margin="12,13"/>
                     <TextBlock Text="◉   Icon system" Foreground="#FF7F8B99" Margin="12,13"/>
                     <TextBlock Text="INTEGRATIONS" FontSize="10" Foreground="#FF7F8B99" Margin="0,28,0,9"/>
                     <TextBlock Text="Open-source components" Foreground="#FFB7C1CE" Margin="12,8"/>
