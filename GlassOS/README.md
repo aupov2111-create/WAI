@@ -2,15 +2,16 @@
 
 GlassOS is a Windows 11 customization control center focused on a restrained Liquid Glass aesthetic: graphite surfaces, translucent layers, soft blur, rounded geometry and monochrome iconography.
 
-## Current status
+## Current status — development build
 
-This is the initial application foundation, not a finished system-wide skin. The app currently provides:
-- a WPF control-center shell;
-- a small set of appearance controls backed by documented per-user Windows settings;
-- JSON theme profiles;
-- export and restore of the settings GlassOS manages.
+The WPF control center currently includes:
+- three local preview palettes: Graphite Glass, Silver Mist and Obsidian;
+- a live opacity control for GlassOS preview surfaces;
+- reversible Windows dark-mode and transparency settings;
+- JSON backups and restore for the settings GlassOS manages;
+- links to the official upstream projects selected for optional shell effects.
 
-Explorer, taskbar, Start menu and system-wide DWM effects are deliberately shown as planned integrations until their compatibility and rollback behavior are verified on the target Windows build.
+**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls currently preview the GlassOS application; the Windows apply button changes only the supported per-user personalization settings. Explorer, taskbar, Start and icon modules are not installed or controlled yet.
 
 ## Requirements
 
@@ -19,21 +20,36 @@ Explorer, taskbar, Start menu and system-wide DWM effects are deliberately shown
 
 ## Build
 
-Open `src/GlassOS/GlassOS.csproj` in Visual Studio 2022 (17.8+) or run:
+Open `src/GlassOS/GlassOS.csproj` in Visual Studio 2022 or run:
 
 ```powershell
 dotnet build src/GlassOS/GlassOS.csproj
 dotnet run --project src/GlassOS/GlassOS.csproj
 ```
 
+A GitHub Actions workflow builds the WPF project on Windows for each push and pull request that changes GlassOS.
+
+## Selected upstream components
+
+GlassOS does not redistribute third-party binaries at this stage. Use only the official project pages linked in the app:
+
+- [DWMBlurGlass](https://github.com/Maplespe/DWMBlurGlass) — global title-bar blur/material effects; LGPL-3.0. Upstream warns against unofficial downloads and notes that some blur methods may not work on Insider builds.
+- [ExplorerBlurMica](https://github.com/Maplespe/ExplorerBlurMica) — blur/Acrylic/Mica for the actual File Explorer; LGPL-3.0. Its documented installation registers a shell extension and requires administrator rights.
+- [TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) — taskbar transparency/Acrylic; GPL-3.0.
+
+These projects have different installation and rollback mechanisms. GlassOS must verify Windows build compatibility, check official release assets and provide a tested uninstall/restore path before automating any of them.
+
 ## Safety
 
-GlassOS does not patch Windows system files. Before changing managed settings, create a backup from the app. Restore returns the managed registry values to the exported snapshot. Some Windows shell changes may require signing out or restarting Explorer.
+- No patching of Windows system binaries.
+- No silent DLL injection or third-party binary installation.
+- Back up managed settings before applying them.
+- Third-party integrations remain manual until their installation and recovery paths are implemented and tested.
 
 ## Roadmap
 
-1. Validate the settings engine on current Windows 11 builds.
-2. Add theme import/export and preview.
-3. Integrate optional open-source DWM/Explorer effects only after checking upstream license, release status and OS compatibility.
-4. Add taskbar and Start integrations with a one-click rollback path.
-5. Add monochrome icon packs and per-component enable/disable controls.
+1. Build validation and UI polish.
+2. Theme profile import/export and persisted preferences.
+3. Compatibility detection for Windows 11 build and shell components.
+4. Optional Explorer and DWM adapters with backup, health check and rollback.
+5. Taskbar/Start integration and monochrome icon packs.
