@@ -101,6 +101,16 @@
                         <TextBlock x:Name="StatusText" Text="Ready. Backups are stored in your local AppData folder." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,10,0,0"/>
                     </StackPanel>
                 </Border>
+                <Border x:Name="SystemCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="System compatibility" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Read-only diagnostics. GlassOS does not change Windows shell files." Foreground="#FF9AA6B5" Margin="0,4,0,12"/>
+                        <TextBlock x:Name="SystemSummary" Text="Detecting Windows..." FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SystemDetails" Text=" " Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,6,0,8"/>
+                        <TextBlock x:Name="SystemSupportNote" Text=" " Foreground="#FFB7A77D" TextWrapping="Wrap"/>
+                        <Button Content="Refresh system check" HorizontalAlignment="Left" Click="RefreshSystemInfo_Click"/>
+                    </StackPanel>
+                </Border>
                 <Border x:Name="IntegrationCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Liquid Glass components" FontSize="18" FontWeight="SemiBold"/>
