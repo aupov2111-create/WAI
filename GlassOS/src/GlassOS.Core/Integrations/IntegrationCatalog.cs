@@ -17,8 +17,10 @@ public static class IntegrationCatalog
             X64Only,
             true,
             true,
-            "Registers a third-party shell extension DLL; an incompatible build may destabilize Explorer.",
-            "Use the upstream uninstaller and keep a recovery path to restart Explorer in Safe Mode."),
+            "Registers an opaque third-party shell extension DLL. A confirmed open upstream report documents crashes in unrelated software after registration.",
+            "Do not install while the upstream host-process crash report remains unresolved. Upstream uninstall scripts force-terminate Explorer; GlassOS must not run them.",
+            true,
+            "Blocked: upstream issue #295 remains open. A follow-up comment dated 2026-11-07 reports the same NVIDIA installer crash after the 2.1.0 release. The 2.1.0 release notes do not claim this issue is fixed."),
         new(
             IntegrationId.DwmBlurGlass,
             "DWMBlurGlass",
