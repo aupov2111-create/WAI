@@ -14,6 +14,9 @@ public sealed class ThemeProfile
     public bool AlignTaskbarLeft { get; set; }
     public bool ShowWidgets { get; set; } = true;
     public bool ShowTaskView { get; set; } = true;
+    public bool ShowFileExtensions { get; set; } = true;
+    public bool ShowHiddenFiles { get; set; }
+    public bool OpenExplorerToThisPc { get; set; }
     public string PerformanceMode { get; set; } = "Balanced";
 
     public static ThemeProfile GraphiteGlass() => new();

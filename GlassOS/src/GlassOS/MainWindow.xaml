@@ -51,7 +51,7 @@
                         <TextBlock Text="◈   Appearance" FontWeight="SemiBold"/>
                     </Border>
                     <TextBlock Text="◌   Theme profiles" Foreground="#FFB7C1CE" Margin="12,13"/>
-                    <TextBlock Text="▤   File Explorer" Foreground="#FF7F8B99" Margin="12,13"/>
+                    <TextBlock Text="▤   File Explorer" Foreground="#FFB7C1CE" Margin="12,13"/>
                     <TextBlock Text="▥   Taskbar &amp; Start" Foreground="#FF7F8B99" Margin="12,13"/>
                     <TextBlock Text="◉   Icon system" Foreground="#FF7F8B99" Margin="12,13"/>
                     <TextBlock Text="INTEGRATIONS" FontSize="10" Foreground="#FF7F8B99" Margin="0,28,0,9"/>
@@ -119,6 +119,12 @@
                         <CheckBox x:Name="TaskbarAccentCheck" Content="Use Windows accent color on taskbar"/>
                         <CheckBox x:Name="WidgetsCheck" Content="Show Widgets button" IsChecked="True"/>
                         <CheckBox x:Name="TaskViewCheck" Content="Show Task View button" IsChecked="True"/>
+                        <Separator Background="#FF39424E" Margin="0,14,0,10"/>
+                        <TextBlock Text="File Explorer" FontWeight="SemiBold" Foreground="#FFC4CFDC"/>
+                        <CheckBox x:Name="FileExtensionsCheck" Content="Show file name extensions" IsChecked="True"/>
+                        <CheckBox x:Name="HiddenFilesCheck" Content="Show hidden files and folders"/>
+                        <CheckBox x:Name="ExplorerThisPcCheck" Content="Open File Explorer to This PC"/>
+                        <TextBlock Text="These settings affect the real Windows File Explorer and are reversible. Protected operating-system files remain hidden." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <TextBlock Text="These are reversible Windows per-user settings. Some changes may require signing out or restarting Explorer; GlassOS will not force-restart it." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,8"/>
                         <WrapPanel Margin="0,10,0,0">
                             <Button Content="Create backup" Click="Backup_Click"/>

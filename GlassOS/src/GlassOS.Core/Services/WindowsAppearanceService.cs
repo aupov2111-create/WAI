@@ -14,7 +14,10 @@ public sealed class WindowsAppearanceService
         int? ColorPrevalence = null,
         int? TaskbarAl = null,
         int? TaskbarDa = null,
-        int? ShowTaskViewButton = null);
+        int? ShowTaskViewButton = null,
+        int? HideFileExt = null,
+        int? HiddenFiles = null,
+        int? LaunchTo = null);
 
     public AppearanceSnapshot Capture()
     {
@@ -27,10 +30,13 @@ public sealed class WindowsAppearanceService
             ReadDword(key, "ColorPrevalence"),
             ReadDword(advanced, "TaskbarAl"),
             ReadDword(advanced, "TaskbarDa"),
-            ReadDword(advanced, "ShowTaskViewButton"));
+            ReadDword(advanced, "ShowTaskViewButton"),
+            ReadDword(advanced, "HideFileExt"),
+            ReadDword(advanced, "Hidden"),
+            ReadDword(advanced, "LaunchTo"));
     }
 
-    public void Apply(bool darkMode, bool transparency, bool taskbarAccent, bool alignTaskbarLeft, bool showWidgets, bool showTaskView)
+    public void Apply(bool darkMode, bool transparency, bool taskbarAccent, bool alignTaskbarLeft, bool showWidgets, bool showTaskView, bool showFileExtensions, bool showHiddenFiles, bool openToThisPc)
     {
         using var key = Registry.CurrentUser.CreateSubKey(PersonalizePath, writable: true)
             ?? throw new InvalidOperationException("Could not open Windows personalization settings.");
@@ -44,6 +50,9 @@ public sealed class WindowsAppearanceService
         advanced.SetValue("TaskbarAl", alignTaskbarLeft ? 0 : 1, RegistryValueKind.DWord);
         advanced.SetValue("TaskbarDa", showWidgets ? 1 : 0, RegistryValueKind.DWord);
         advanced.SetValue("ShowTaskViewButton", showTaskView ? 1 : 0, RegistryValueKind.DWord);
+        advanced.SetValue("HideFileExt", showFileExtensions ? 0 : 1, RegistryValueKind.DWord);
+        advanced.SetValue("Hidden", showHiddenFiles ? 1 : 2, RegistryValueKind.DWord);
+        advanced.SetValue("LaunchTo", openToThisPc ? 1 : 2, RegistryValueKind.DWord);
     }
 
     public void Restore(AppearanceSnapshot snapshot)
@@ -59,6 +68,9 @@ public sealed class WindowsAppearanceService
         RestoreValue(advanced, "TaskbarAl", snapshot.TaskbarAl);
         RestoreValue(advanced, "TaskbarDa", snapshot.TaskbarDa);
         RestoreValue(advanced, "ShowTaskViewButton", snapshot.ShowTaskViewButton);
+        RestoreValue(advanced, "HideFileExt", snapshot.HideFileExt);
+        RestoreValue(advanced, "Hidden", snapshot.HiddenFiles);
+        RestoreValue(advanced, "LaunchTo", snapshot.LaunchTo);
     }
 
     private static RegistryKey? OpenAdvancedReadOnly() => Registry.CurrentUser.OpenSubKey(ExplorerAdvancedPath, writable: false);

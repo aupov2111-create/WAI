@@ -17,6 +17,9 @@ public sealed class ThemeProfileTests
         Assert.True(profile.ShowTaskView);
         Assert.False(profile.AlignTaskbarLeft);
         Assert.False(profile.UseTaskbarAccent);
+        Assert.True(profile.ShowFileExtensions);
+        Assert.False(profile.ShowHiddenFiles);
+        Assert.False(profile.OpenExplorerToThisPc);
     }
 
     [Fact]
@@ -37,12 +40,18 @@ public sealed class ThemeProfileTests
             UseTaskbarAccent = true,
             AlignTaskbarLeft = true,
             ShowWidgets = false,
-            ShowTaskView = false
+            ShowTaskView = false,
+            ShowFileExtensions = false,
+            ShowHiddenFiles = true,
+            OpenExplorerToThisPc = true
         };
 
         Assert.True(profile.UseTaskbarAccent);
         Assert.True(profile.AlignTaskbarLeft);
         Assert.False(profile.ShowWidgets);
         Assert.False(profile.ShowTaskView);
+        Assert.False(profile.ShowFileExtensions);
+        Assert.True(profile.ShowHiddenFiles);
+        Assert.True(profile.OpenExplorerToThisPc);
     }
 }

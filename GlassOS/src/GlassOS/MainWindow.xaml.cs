@@ -55,6 +55,12 @@ public partial class MainWindow : Window
                 WidgetsCheck.IsChecked = current.TaskbarDa.Value != 0;
             if (current.ShowTaskViewButton.HasValue)
                 TaskViewCheck.IsChecked = current.ShowTaskViewButton.Value != 0;
+            if (current.HideFileExt.HasValue)
+                FileExtensionsCheck.IsChecked = current.HideFileExt.Value == 0;
+            if (current.HiddenFiles.HasValue)
+                HiddenFilesCheck.IsChecked = current.HiddenFiles.Value == 1;
+            if (current.LaunchTo.HasValue)
+                ExplorerThisPcCheck.IsChecked = current.LaunchTo.Value == 1;
         }
         catch (Exception ex)
         {
@@ -356,6 +362,9 @@ public partial class MainWindow : Window
             profile.AlignTaskbarLeft = (TaskbarAlignmentCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "left";
             profile.ShowWidgets = WidgetsCheck.IsChecked == true;
             profile.ShowTaskView = TaskViewCheck.IsChecked == true;
+            profile.ShowFileExtensions = FileExtensionsCheck.IsChecked == true;
+            profile.ShowHiddenFiles = HiddenFilesCheck.IsChecked == true;
+            profile.OpenExplorerToThisPc = ExplorerThisPcCheck.IsChecked == true;
             profile.PerformanceMode = (PerformanceCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Balanced";
             var path = _profiles.Save(profile);
             StatusText.Text = $"Theme profile saved: {path}";
@@ -388,6 +397,9 @@ public partial class MainWindow : Window
                 .FirstOrDefault(x => string.Equals(x.Tag?.ToString(), profile.AlignTaskbarLeft ? "left" : "center", StringComparison.OrdinalIgnoreCase));
             WidgetsCheck.IsChecked = profile.ShowWidgets;
             TaskViewCheck.IsChecked = profile.ShowTaskView;
+            FileExtensionsCheck.IsChecked = profile.ShowFileExtensions;
+            HiddenFilesCheck.IsChecked = profile.ShowHiddenFiles;
+            ExplorerThisPcCheck.IsChecked = profile.OpenExplorerToThisPc;
             ApplyPreviewTheme(profile.Name);
             StatusText.Text = $"Loaded profile: {profile.Name}";
         }
@@ -416,7 +428,10 @@ public partial class MainWindow : Window
                 TaskbarAccentCheck.IsChecked == true,
                 alignLeft,
                 WidgetsCheck.IsChecked == true,
-                TaskViewCheck.IsChecked == true);
+                TaskViewCheck.IsChecked == true,
+                FileExtensionsCheck.IsChecked == true,
+                HiddenFilesCheck.IsChecked == true,
+                ExplorerThisPcCheck.IsChecked == true);
             StatusText.Text = $"Settings applied. Automatic backup: {Path.GetFileName(backupPath)}. Windows may take a moment to refresh shell surfaces.";
         }
         catch (Exception ex) { StatusText.Text = $"Could not apply settings: {ex.Message}"; }
