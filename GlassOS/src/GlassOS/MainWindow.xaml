@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="GlassOS" Height="820" Width="1240" MinHeight="700" MinWidth="980"
-        WindowStartupLocation="CenterScreen" Background="#FF11151B"
+        WindowStartupLocation="CenterScreen" Background="Transparent" SourceInitialized="Window_SourceInitialized"
         Foreground="#FFE8EDF3">
     <Window.Resources>
         <Style TargetType="Button">
@@ -85,6 +85,21 @@
                         <TextBlock Text="GlassOS panel opacity" Foreground="#FFB7C1CE" Margin="0,18,0,0"/>
                         <Slider x:Name="OpacitySlider" Minimum="35" Maximum="100" Value="78" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OpacitySlider_ValueChanged"/>
                         <TextBlock x:Name="OpacityValue" Text="78%" Foreground="#FFA9B7C8"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="BackdropCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Window material · DWM" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Uses the documented Windows Desktop Window Manager system-backdrop API on the GlassOS window. Mica and Desktop Acrylic are rendered by Windows; no DLL injection, registry patch or resident helper is used." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <WrapPanel VerticalAlignment="Center">
+                            <ComboBox x:Name="WindowBackdropCombo" MinWidth="220">
+                                <ComboBoxItem Content="Mica" Tag="mica" IsSelected="True"/>
+                                <ComboBoxItem Content="Desktop Acrylic" Tag="acrylic"/>
+                                <ComboBoxItem Content="No system backdrop" Tag="none"/>
+                            </ComboBox>
+                            <Button Content="Apply window material" Click="ApplyWindowBackdrop_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="BackdropStatusText" Text="Mica will be requested when the window is created. Requires Windows 11 22H2 (build 22621) or later." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
                 <Border x:Name="PerformanceCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
