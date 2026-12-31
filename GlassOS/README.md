@@ -6,7 +6,7 @@ GlassOS is a Windows 11 customization control center focused on a restrained Liq
 
 The WPF control center currently includes:
 - native DWM system backdrop control for the GlassOS window: Mica, Desktop Acrylic and None through documented Windows 11 22H2+ APIs, persisted with each theme profile;
-- three local preview palettes: Graphite Glass, Silver Mist and Obsidian;
+- three local preview palettes: Graphite Glass, Silver Mist and Obsidian; validated JSON theme-profile import/export with bounded file size and strict field validation;
 - a live opacity control for GlassOS preview surfaces;
 - Lightweight, Balanced and Maximum visuals performance profiles, persisted with theme profiles;
 - manual resource snapshot showing GlassOS working set, private memory and managed .NET heap;
@@ -70,7 +70,7 @@ See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for 
 ## Roadmap
 
 1. Profile the published build on representative Windows 11 hardware and set measurable RAM/CPU budgets.
-2. Add theme profile import/export and persisted UI preferences.
+2. Persist remaining UI preferences and expand profile management only where it remains backward-compatible.
 3. Finish the optional TranslucentTB lifecycle only after package inspection, user consent and verified uninstall/recovery behavior.
 4. Evaluate Explorer and DWM adapters only after their known issues and rollback requirements are resolved.
 5. Add Start-menu and monochrome icon modules with documented Windows-build compatibility.
