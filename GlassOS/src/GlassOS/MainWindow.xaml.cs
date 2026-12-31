@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using GlassOS.Core.Services;
+using GlassOS.Core.Themes;
 
 namespace GlassOS;
 
@@ -10,6 +11,7 @@ public partial class MainWindow : Window
 {
     private readonly WindowsAppearanceService _appearance = new();
     private readonly BackupService _backups = new();
+    private readonly ThemeProfileStore _profiles = new();
 
     public MainWindow()
     {
@@ -64,6 +66,45 @@ public partial class MainWindow : Window
         ThemeCard.Background = brush;
         WindowsCard.Background = brush;
         IntegrationCard.Background = brush;
+    }
+
+    private void SaveProfile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var name = (ThemeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Graphite Glass";
+            var profile = name switch
+            {
+                "Silver Mist" => ThemeProfile.SilverMist(),
+                "Obsidian" => new ThemeProfile { Name = "Obsidian", BackgroundHex = "#0B0D11", SurfaceHex = "#1C222B", AccentHex = "#8FA7C2" },
+                _ => ThemeProfile.GraphiteGlass()
+            };
+            profile.SurfaceOpacity = OpacitySlider.Value / 100.0;
+            var path = _profiles.Save(profile);
+            StatusText.Text = $"Theme profile saved: {path}";
+        }
+        catch (Exception ex) { StatusText.Text = $"Could not save profile: {ex.Message}"; }
+    }
+
+    private void LoadProfile_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var profile = _profiles.LoadLatest();
+            if (profile is null) { StatusText.Text = "No saved theme profiles found."; return; }
+            var item = ThemeCombo.Items.Cast<ComboBoxItem>()
+                .FirstOrDefault(x => string.Equals(x.Content?.ToString(), profile.Name, StringComparison.OrdinalIgnoreCase));
+            if (item is null)
+            {
+                item = new ComboBoxItem { Content = profile.Name };
+                ThemeCombo.Items.Add(item);
+            }
+            ThemeCombo.SelectedItem = item;
+            OpacitySlider.Value = Math.Clamp(profile.SurfaceOpacity * 100, 35, 95);
+            ApplyPreviewTheme(profile.Name);
+            StatusText.Text = $"Loaded profile: {profile.Name}";
+        }
+        catch (Exception ex) { StatusText.Text = $"Could not load profile: {ex.Message}"; }
     }
 
     private void Backup_Click(object sender, RoutedEventArgs e)
