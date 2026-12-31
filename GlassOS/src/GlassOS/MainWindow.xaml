@@ -115,6 +115,7 @@
                     <StackPanel>
                         <TextBlock Text="Liquid Glass components" FontSize="18" FontWeight="SemiBold"/>
                         <TextBlock Text="Official upstream projects. GlassOS will manage these as optional adapters; it will not silently inject DLLs or install unsigned binaries." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                        <TextBlock x:Name="IntegrationStatusText" Text="Compatibility has not been checked yet." Foreground="#FFC4CCD6" TextWrapping="Wrap" Margin="0,0,0,14"/>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel><TextBlock Text="DWMBlurGlass" FontWeight="SemiBold"/><TextBlock Text="Blur / Acrylic / Mica for global title bars" Foreground="#FF8793A2" FontSize="11"/></StackPanel>
