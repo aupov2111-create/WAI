@@ -161,11 +161,12 @@ public partial class MainWindow : Window
         {
             var result = await _explorerArchive.ExtractForInspectionAsync(_stagedExplorerArchivePath, _verifiedExplorerAsset);
             var lines = result.Files.Select(file =>
-                $"{file.RelativePath} · {file.SizeBytes:N0} bytes · SHA-256 {file.Sha256}");
+                $"{(file.Extracted ? "Extracted" : "Skipped")} · {file.RelativePath} · {file.SizeBytes:N0} bytes · SHA-256 {file.Sha256}"
+                + (file.Note is null ? string.Empty : $" · {file.Note}"));
             ExplorerReleaseStatusText.Text =
                 $"Inspection extraction complete: {result.Files.Count} file(s).{Environment.NewLine}{result.ExtractionDirectory}"
                 + Environment.NewLine + string.Join(Environment.NewLine, lines)
-                + Environment.NewLine + "No executable or script was launched. DLLs remain inert; nothing was installed or registered.";
+                + Environment.NewLine + "No executable, script, registry file or shortcut was extracted or launched. DLLs remain inert; nothing was installed or registered.";
         }
         catch (Exception ex)
         {
