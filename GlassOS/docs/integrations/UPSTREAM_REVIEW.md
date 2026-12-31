@@ -20,7 +20,12 @@ This document records upstream information for research only. It is not a guaran
 - The README includes Windows 11 22H2 XamlIslands and 23H2 WinUI 3 configuration profiles. It does not establish that every later Windows 11 build uses the same internal layout.
 - Installation instructions register a shell DLL with administrator rights; uninstall uses the upstream uninstall script / DLL unregistration.
 - The README warns that Explorer may crash in some cases and documents an ESC-key recovery route.
-- Before any automation: detect the Explorer UI stack, verify the release against the exact Windows build, keep the DLL and configuration in a dedicated directory, and test unregistration and Explorer recovery.
+- Upstream issue #295 (opened 2026-10-05) documents ExplorerBlurMica.dll being loaded into NVIDIA's installer and causing an unhandled C++ exception; unregistering the DLL and restarting Explorer reportedly restored installer operation. A follow-up comment on 2026-11-07 reports the same error after the 2.1.0 release (published 2026-10-12). The issue remained open when checked on 2026-12-31.
+- Release 2.1.0 notes performance and stability refactoring but do not explicitly identify this host-process crash as fixed.
+- The upstream register.cmd and uninstall.cmd scripts both invoke regsvr32 and then forcibly terminate and restart explorer.exe; they do not provide GlassOS with a structured transaction or verified rollback result. GlassOS must not execute these scripts.
+- Full source releases stopped after 2.0.0, so the 2.1.0 binary's registration footprint and host filtering cannot be audited from the public source tree.
+- **GlassOS status: blocked.** A positive Windows build/architecture match does not override this upstream risk. The archive can only be staged and inspected; it cannot be registered or loaded.
+- Before reconsideration: upstream must resolve the issue; the exact COM/registry footprint must be established; file and narrowly scoped registry backups must be verified; unregistration and Explorer recovery must be tested on the target build; and the actual release archive must pass inspection.
 
 ## TranslucentTB
 
