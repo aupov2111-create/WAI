@@ -8,6 +8,7 @@ The WPF control center currently includes:
 - three local preview palettes: Graphite Glass, Silver Mist and Obsidian;
 - a live opacity control for GlassOS preview surfaces;
 - Lightweight, Balanced and Maximum visuals performance profiles, persisted with theme profiles;
+- manual resource snapshot showing GlassOS working set, private memory and managed .NET heap;
 - reversible Windows dark-mode and transparency settings;
 - JSON backups and restore for the settings GlassOS manages;
 - links to the official upstream projects selected for optional shell effects;
@@ -15,7 +16,7 @@ The WPF control center currently includes:
 - automatic compatibility warning when the detected OS is not identified as Windows 11;
 - conservative, read-only status assessments for the selected shell integrations, based on their upstream documentation.
 
-**Performance policy:** GlassOS is designed as an on-demand control center, not a resident shell replacement. The current build has no polling loop, tray agent, startup background service or continuous animation loop. Lightweight mode uses opaque preview panels and selects Windows transparency off in the UI; that Windows setting changes only after the user presses Apply to Windows. No measured RAM figures are claimed yet; memory and CPU targets will be set only after profiling a built release on real Windows hardware. Maximum visuals may increase GPU/compositor work depending on the machine.
+**Performance policy:** GlassOS is designed as an on-demand control center, not a resident shell replacement. The current build has no polling loop, tray agent, startup background service or continuous animation loop. Lightweight mode uses opaque preview panels and selects Windows transparency off in the UI; that Windows setting changes only after the user presses Apply to Windows. The resource panel measures the GlassOS process only and samples only on button press; it does not claim whole-system RAM usage. No fixed RAM figures are claimed until a release build is profiled on real Windows hardware. Maximum visuals may increase GPU/compositor work depending on the machine.
 
 **Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls currently preview the GlassOS application; the Windows apply button changes only the supported per-user personalization settings. Explorer, taskbar, Start and icon modules are not installed or controlled yet.
 
@@ -57,6 +58,7 @@ See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for 
 ## Roadmap
 
 1. Build validation and UI polish.
+2. Profile release builds on representative Windows 11 hardware; set measurable RAM/CPU budgets before adding resident integrations.
 2. Theme profile import/export and persisted preferences.
 3. Per-release compatibility rules for optional shell components, based on the detected Windows build.
 4. Optional Explorer and DWM adapters with backup, health check and rollback.
