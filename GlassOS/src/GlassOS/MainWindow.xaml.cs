@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         ApplyPreviewTheme("Graphite Glass");
+        ApplyPerformanceMode("Balanced");
         RefreshSystemInfo();
     }
 
@@ -44,6 +45,7 @@ public partial class MainWindow : Window
         ThemeCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         WindowsCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         IntegrationCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
+        if (PerformanceCard is not null) PerformanceCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         SystemCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         UpdatePanelOpacity();
         ThemeDescription.Text = description;
@@ -71,6 +73,7 @@ public partial class MainWindow : Window
         ThemeCard.Background = brush;
         WindowsCard.Background = brush;
         IntegrationCard.Background = brush;
+        PerformanceCard.Background = brush;
         SystemCard.Background = brush;
     }
 
@@ -96,6 +99,26 @@ public partial class MainWindow : Window
         }
     }
 
+    private void PerformanceCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || PerformanceCombo.SelectedItem is not ComboBoxItem item) return;
+        ApplyPerformanceMode(item.Content?.ToString() ?? "Balanced");
+    }
+
+    private void ApplyPerformanceMode(string mode)
+    {
+        var lightweight = mode == "Lightweight";
+        var maximum = mode == "Maximum visuals";
+        OpacitySlider.Value = lightweight ? 100 : maximum ? 62 : 78;
+        TransparencyCheck.IsChecked = !lightweight;
+        PerformanceDescription.Text = mode switch
+        {
+            "Lightweight" => "Lightweight: opaque GlassOS panels; Windows transparency is switched off only if you press Apply to Windows. No background service or animation loop.",
+            "Maximum visuals" => "Maximum visuals: stronger translucency and Windows transparency. Visual effects may use more GPU resources; actual cost depends on your hardware and Windows build.",
+            _ => "Balanced: moderate translucency, no always-running background service or animation loop."
+        };
+    }
+
     private void SaveProfile_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -108,6 +131,9 @@ public partial class MainWindow : Window
                 _ => ThemeProfile.GraphiteGlass()
             };
             profile.SurfaceOpacity = OpacitySlider.Value / 100.0;
+            profile.PreferDarkMode = DarkModeCheck.IsChecked == true;
+            profile.EnableWindowsTransparency = TransparencyCheck.IsChecked == true;
+            profile.PerformanceMode = (PerformanceCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Balanced";
             var path = _profiles.Save(profile);
             StatusText.Text = $"Theme profile saved: {path}";
         }
@@ -128,7 +154,12 @@ public partial class MainWindow : Window
                 ThemeCombo.Items.Add(item);
             }
             ThemeCombo.SelectedItem = item;
-            OpacitySlider.Value = Math.Clamp(profile.SurfaceOpacity * 100, 35, 95);
+            OpacitySlider.Value = Math.Clamp(profile.SurfaceOpacity * 100, 35, 100);
+            DarkModeCheck.IsChecked = profile.PreferDarkMode;
+            TransparencyCheck.IsChecked = profile.EnableWindowsTransparency;
+            var performanceItem = PerformanceCombo.Items.Cast<ComboBoxItem>()
+                .FirstOrDefault(x => string.Equals(x.Content?.ToString(), profile.PerformanceMode, StringComparison.OrdinalIgnoreCase));
+            if (performanceItem is not null) PerformanceCombo.SelectedItem = performanceItem;
             ApplyPreviewTheme(profile.Name);
             StatusText.Text = $"Loaded profile: {profile.Name}";
         }
