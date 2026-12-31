@@ -45,10 +45,9 @@ public sealed class ExplorerBlurMicaArchiveService
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "GlassOS", "Staging", "ExplorerBlurMica");
         Directory.CreateDirectory(stagingRoot);
-        var rootFull = Path.GetFullPath(Path.Combine(stagingRoot, tag));
+        var uniqueFolder = $"{tag}-{asset.Sha256[..8]}-{Guid.NewGuid():N}"[..(tag.Length + 1 + 8 + 1 + 8)];
+        var rootFull = Path.GetFullPath(Path.Combine(stagingRoot, uniqueFolder));
         EnsureInside(stagingRoot, rootFull);
-        if (Directory.Exists(rootFull))
-            Directory.Delete(rootFull, recursive: true);
         Directory.CreateDirectory(rootFull);
 
         var manifest = new List<StagedArchiveFile>();
