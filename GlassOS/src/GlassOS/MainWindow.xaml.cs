@@ -19,6 +19,8 @@ public partial class MainWindow : Window
     private readonly InstallPlanFactory _installPlans = new();
     private readonly ExplorerBlurMicaReleaseService _explorerRelease = new();
     private VerifiedReleaseAsset? _verifiedExplorerAsset;
+    private string? _stagedExplorerArchivePath;
+    private readonly ExplorerBlurMicaArchiveService _explorerArchive = new();
     private readonly ResourceUsageService _resourceUsage = new();
 
     public MainWindow()
@@ -127,6 +129,8 @@ public partial class MainWindow : Window
         try
         {
             var path = await _explorerRelease.DownloadVerifiedArchiveAsync(_verifiedExplorerAsset);
+            _stagedExplorerArchivePath = path;
+            InspectExplorerArchiveButton.IsEnabled = true;
             ExplorerReleaseStatusText.Text =
                 $"Archive downloaded and SHA-256 verified.{Environment.NewLine}{path}"
                 + $"{Environment.NewLine}The archive has not been extracted, registered or installed.";
@@ -138,6 +142,38 @@ public partial class MainWindow : Window
         finally
         {
             DownloadExplorerReleaseButton.IsEnabled = _verifiedExplorerAsset is not null;
+        }
+    }
+
+
+    private async void InspectExplorerArchive_Click(object sender, RoutedEventArgs e)
+    {
+        if (_verifiedExplorerAsset is null || string.IsNullOrWhiteSpace(_stagedExplorerArchivePath))
+        {
+            ExplorerReleaseStatusText.Text = "Download and verify the official archive first.";
+            InspectExplorerArchiveButton.IsEnabled = false;
+            return;
+        }
+
+        InspectExplorerArchiveButton.IsEnabled = false;
+        ExplorerReleaseStatusText.Text = "Rechecking SHA-256 and extracting safe files for inspection…";
+        try
+        {
+            var result = await _explorerArchive.ExtractForInspectionAsync(_stagedExplorerArchivePath, _verifiedExplorerAsset);
+            var lines = result.Files.Select(file =>
+                $"{file.RelativePath} · {file.SizeBytes:N0} bytes · SHA-256 {file.Sha256}");
+            ExplorerReleaseStatusText.Text =
+                $"Inspection extraction complete: {result.Files.Count} file(s).{Environment.NewLine}{result.ExtractionDirectory}"
+                + Environment.NewLine + string.Join(Environment.NewLine, lines)
+                + Environment.NewLine + "No executable or script was launched. DLLs remain inert; nothing was installed or registered.";
+        }
+        catch (Exception ex)
+        {
+            ExplorerReleaseStatusText.Text = $"Archive inspection failed; partial extraction was removed: {ex.Message}";
+        }
+        finally
+        {
+            InspectExplorerArchiveButton.IsEnabled = !string.IsNullOrWhiteSpace(_stagedExplorerArchivePath);
         }
     }
 
