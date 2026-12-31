@@ -1,3 +1,4 @@
+using Xunit;
 using GlassOS.Core.Themes;
 
 namespace GlassOS.Core.Tests;
