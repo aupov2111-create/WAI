@@ -31,7 +31,9 @@ public sealed record IntegrationDescriptor(
     bool RequiresAdministrator,
     bool RequiresExplorerRestart,
     string InstallRisk,
-    string RecoveryNote);
+    string RecoveryNote,
+    bool IsBlockedByKnownIssue = false,
+    string? KnownIssueNote = null);
 
 public sealed record CompatibilityResult(
     bool IsCompatible,
