@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly WindowsEnvironmentService _environment = new();
     private readonly IntegrationCompatibilityService _integrationCompatibility = new();
     private readonly InstallPlanFactory _installPlans = new();
+    private readonly ExplorerBlurMicaReleaseService _explorerRelease = new();
     private readonly ResourceUsageService _resourceUsage = new();
 
     public MainWindow()
@@ -80,6 +81,31 @@ public partial class MainWindow : Window
         PerformanceCard.Background = brush;
         SystemCard.Background = brush;
         ResourceCard.Background = brush;
+    }
+
+    private async void CheckExplorerRelease_Click(object sender, RoutedEventArgs e)
+    {
+        ExplorerReleaseStatusText.Text = "Checking the official GitHub release metadata…";
+        try
+        {
+            var result = await _explorerRelease.CheckLatestAsync();
+            if (!result.IsVerified || result.Asset is null)
+            {
+                ExplorerReleaseStatusText.Text = result.Summary;
+                return;
+            }
+
+            var asset = result.Asset;
+            ExplorerReleaseStatusText.Text =
+                $"{result.Summary}{Environment.NewLine}Asset: {asset.AssetName} · {asset.SizeBytes:N0} bytes"
+                + $"{Environment.NewLine}SHA-256: {asset.Sha256}"
+                + $"{Environment.NewLine}Published: {asset.PublishedAt:yyyy-MM-dd}"
+                + $"{Environment.NewLine}No file was downloaded or installed.";
+        }
+        catch (Exception ex)
+        {
+            ExplorerReleaseStatusText.Text = $"Release check failed: {ex.Message}";
+        }
     }
 
     private void RefreshSystemInfo_Click(object sender, RoutedEventArgs e) => RefreshSystemInfo();
