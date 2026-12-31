@@ -145,6 +145,7 @@
                         <TextBlock Text="Official upstream projects. GlassOS will manage these as optional adapters; it will not silently inject DLLs or install unsigned binaries." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,14"/>
                         <TextBlock x:Name="IntegrationStatusText" Text="Compatibility has not been checked yet." Foreground="#FFC4CCD6" TextWrapping="Wrap" Margin="0,0,0,14"/>
                         <Button Content="Verify official ExplorerBlurMica release" HorizontalAlignment="Left" Padding="14,8" Margin="0,0,0,8" Click="CheckExplorerRelease_Click"/>
+                        <Button x:Name="DownloadExplorerReleaseButton" Content="Download and verify x64 package" HorizontalAlignment="Left" Padding="14,8" Margin="0,0,0,8" IsEnabled="False" Click="DownloadExplorerRelease_Click"/>
                         <TextBlock x:Name="ExplorerReleaseStatusText" Text="Release verification has not been run." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,0,0,14"/>
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
