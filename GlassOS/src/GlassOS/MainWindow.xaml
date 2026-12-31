@@ -68,7 +68,7 @@
             <StackPanel>
                 <TextBlock Text="Appearance" FontSize="32" FontWeight="SemiBold"/>
                 <TextBlock Text="Build a calm, translucent Windows desktop." Foreground="#FF9AA6B5" Margin="0,5,0,22"/>
-                <Border Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
+                <Border x:Name="ThemeCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Theme profile" FontSize="18" FontWeight="SemiBold"/>
                         <TextBlock Text="Choose a base palette. Preview applies to the GlassOS control center; Windows settings are applied separately." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,16"/>
@@ -80,12 +80,12 @@
                             </ComboBox>
                             <TextBlock x:Name="ThemeDescription" Text="Cool silver on graphite." Foreground="#FFB7C1CE" VerticalAlignment="Center" Margin="12,0"/>
                         </WrapPanel>
-                        <TextBlock Text="Surface translucency target" Foreground="#FFB7C1CE" Margin="0,18,0,0"/>
+                        <TextBlock Text="GlassOS panel opacity" Foreground="#FFB7C1CE" Margin="0,18,0,0"/>
                         <Slider x:Name="OpacitySlider" Minimum="35" Maximum="95" Value="78" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="OpacitySlider_ValueChanged"/>
                         <TextBlock x:Name="OpacityValue" Text="78%" Foreground="#FFA9B7C8"/>
                     </StackPanel>
                 </Border>
-                <Border Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
+                <Border x:Name="WindowsCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Windows appearance" FontSize="18" FontWeight="SemiBold"/>
                         <TextBlock Text="Safe, per-user personalization settings. Create a backup before applying." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,12"/>
@@ -99,7 +99,7 @@
                         <TextBlock x:Name="StatusText" Text="Ready. Backups are stored in your local AppData folder." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,10,0,0"/>
                     </StackPanel>
                 </Border>
-                <Border Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
+                <Border x:Name="IntegrationCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Liquid Glass components" FontSize="18" FontWeight="SemiBold"/>
                         <TextBlock Text="Official upstream projects. GlassOS will manage these as optional adapters; it will not silently inject DLLs or install unsigned binaries." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,14"/>
