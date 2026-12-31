@@ -12,6 +12,7 @@ The WPF control center currently includes:
 - reversible Windows dark-mode and transparency settings;
 - JSON backups and restore for the settings GlassOS manages;
 - links to the official upstream projects selected for optional shell effects;
+- a read-only shell integration catalog with Windows-build/architecture/privilege checks and dry-run install plans (no installation actions);
 - read-only Windows diagnostics: edition, display version, build/UBR, architecture, administrator status and Explorer process state;
 - automatic compatibility warning when the detected OS is not identified as Windows 11;
 - conservative, read-only status assessments for the selected shell integrations, based on their upstream documentation.
@@ -34,7 +35,7 @@ dotnet build src/GlassOS/GlassOS.csproj
 dotnet run --project src/GlassOS/GlassOS.csproj
 ```
 
-A GitHub Actions workflow builds the WPF project on Windows for each push and pull request that changes GlassOS.
+GitHub Actions builds the WPF project and runs the core unit tests on Windows for each push and pull request that changes GlassOS.
 
 ## Selected upstream components
 
@@ -44,7 +45,7 @@ GlassOS does not redistribute third-party binaries at this stage. Use only the o
 - [ExplorerBlurMica](https://github.com/Maplespe/ExplorerBlurMica) — blur/Acrylic/Mica for the actual File Explorer; LGPL-3.0. Its documented installation registers a shell extension and requires administrator rights.
 - [TranslucentTB](https://github.com/TranslucentTB/TranslucentTB) — taskbar transparency/Acrylic; GPL-3.0.
 
-These projects have different installation and rollback mechanisms. GlassOS must verify Windows build compatibility, check official release assets and provide a tested uninstall/restore path before automating any of them.
+These projects have different installation and rollback mechanisms. GlassOS currently only assesses declared prerequisites and generates a dry-run checklist; it does not download, register or execute integrations. See [the integration safety model](docs/integrations/INTEGRATION_SAFETY_MODEL.md).
 
 See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for the compatibility notes and installation risks reviewed on 2026-12-31.
 
