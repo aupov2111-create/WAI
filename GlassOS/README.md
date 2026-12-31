@@ -5,6 +5,7 @@ GlassOS is a Windows 11 customization control center focused on a restrained Liq
 ## Current status — development build
 
 The WPF control center currently includes:
+- native DWM system backdrop control for the GlassOS window: Mica, Desktop Acrylic and None through documented Windows 11 22H2+ APIs;
 - three local preview palettes: Graphite Glass, Silver Mist and Obsidian;
 - a live opacity control for GlassOS preview surfaces;
 - Lightweight, Balanced and Maximum visuals performance profiles, persisted with theme profiles;
@@ -25,7 +26,7 @@ The WPF control center currently includes:
 
 **Performance policy:** GlassOS is designed as an on-demand control center, not a resident shell replacement. The current build has no polling loop, tray agent, startup background service or continuous animation loop. Lightweight mode uses opaque preview panels and selects Windows transparency off in the UI; that Windows setting changes only after the user presses Apply to Windows. The resource panel measures the GlassOS process only and samples only on button press; it does not claim whole-system RAM usage. No fixed RAM figures are claimed until a release build is profiled on real Windows hardware. Maximum visuals may increase GPU/compositor work depending on the machine.
 
-**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls preview the GlassOS application; Windows apply changes supported per-user personalization and taskbar settings. Taskbar controls do not create a third-party blur effect: full Acrylic/blur still requires an optional external component such as TranslucentTB. Explorer's native preferences are controlled, but its full Mica/blur styling is not yet enabled. The Start-menu panel currently opens native Windows Settings rather than writing undocumented Start-menu values. The monochrome icon set is currently an in-app preview only; system-wide icon replacement is not implemented.
+**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls preview the GlassOS application. Its own window can request native Mica or Desktop Acrylic from the documented DWM system-backdrop API on Windows 11 22H2+; Windows decides whether to render or fall back. This does not style other application windows, File Explorer or the Start menu. Windows apply changes supported per-user personalization and taskbar settings. Taskbar controls do not create a third-party blur effect: full Acrylic/blur on the system taskbar still requires an optional external component such as TranslucentTB. Explorer's native preferences are controlled, but its full Mica/blur styling is not yet enabled. The Start-menu panel currently opens native Windows Settings rather than writing undocumented Start-menu values. The monochrome icon set is currently an in-app preview only; system-wide icon replacement is not implemented.
 
 ## Requirements
 
