@@ -20,6 +20,8 @@ public sealed class ThemeProfileTests
         Assert.True(profile.ShowFileExtensions);
         Assert.False(profile.ShowHiddenFiles);
         Assert.False(profile.OpenExplorerToThisPc);
+        Assert.False(profile.ExplorerCompactView);
+        Assert.False(profile.ExplorerShowAllFolders);
         Assert.Equal("mica", profile.WindowBackdrop);
     }
 
@@ -45,6 +47,8 @@ public sealed class ThemeProfileTests
             ShowFileExtensions = false,
             ShowHiddenFiles = true,
             OpenExplorerToThisPc = true,
+            ExplorerCompactView = true,
+            ExplorerShowAllFolders = true,
             WindowBackdrop = "acrylic"
         };
 
@@ -55,6 +59,8 @@ public sealed class ThemeProfileTests
         Assert.False(profile.ShowFileExtensions);
         Assert.True(profile.ShowHiddenFiles);
         Assert.True(profile.OpenExplorerToThisPc);
+        Assert.True(profile.ExplorerCompactView);
+        Assert.True(profile.ExplorerShowAllFolders);
         Assert.Equal("acrylic", profile.WindowBackdrop);
     }
 }
