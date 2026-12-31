@@ -154,12 +154,12 @@ public partial class MainWindow : Window
                 ThemeCombo.Items.Add(item);
             }
             ThemeCombo.SelectedItem = item;
-            OpacitySlider.Value = Math.Clamp(profile.SurfaceOpacity * 100, 35, 100);
-            DarkModeCheck.IsChecked = profile.PreferDarkMode;
-            TransparencyCheck.IsChecked = profile.EnableWindowsTransparency;
             var performanceItem = PerformanceCombo.Items.Cast<ComboBoxItem>()
                 .FirstOrDefault(x => string.Equals(x.Content?.ToString(), profile.PerformanceMode, StringComparison.OrdinalIgnoreCase));
             if (performanceItem is not null) PerformanceCombo.SelectedItem = performanceItem;
+            OpacitySlider.Value = Math.Clamp(profile.SurfaceOpacity * 100, 35, 100);
+            DarkModeCheck.IsChecked = profile.PreferDarkMode;
+            TransparencyCheck.IsChecked = profile.EnableWindowsTransparency;
             ApplyPreviewTheme(profile.Name);
             StatusText.Text = $"Loaded profile: {profile.Name}";
         }
