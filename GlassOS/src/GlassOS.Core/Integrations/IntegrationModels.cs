@@ -55,3 +55,39 @@ public sealed record InstallPlan(
 {
     public bool CanExecute => false;
 }
+
+
+public sealed record RecoveryEvidence(
+    bool ExactRegistryFootprintKnown,
+    bool FilesystemBackupVerified,
+    bool RegistryBackupVerified,
+    bool UnregistrationTested,
+    bool ExplorerRecoveryTested,
+    bool UpstreamKnownIssuesResolved);
+
+public sealed record RecoveryReadiness(
+    bool IsReady,
+    IReadOnlyList<string> MissingEvidence);
+
+public sealed class IntegrationRecoveryGate
+{
+    public RecoveryReadiness Evaluate(RecoveryEvidence evidence)
+    {
+        ArgumentNullException.ThrowIfNull(evidence);
+        var missing = new List<string>();
+        if (!evidence.ExactRegistryFootprintKnown)
+            missing.Add("The exact registry keys and values created or modified by the DLL are not known.");
+        if (!evidence.FilesystemBackupVerified)
+            missing.Add("A file-level backup and hash-based restore check have not passed.");
+        if (!evidence.RegistryBackupVerified)
+            missing.Add("A narrowly scoped registry backup and restore check have not passed.");
+        if (!evidence.UnregistrationTested)
+            missing.Add("DLL unregistration has not been tested on the target Windows build.");
+        if (!evidence.ExplorerRecoveryTested)
+            missing.Add("Explorer recovery after a failed registration has not been tested.");
+        if (!evidence.UpstreamKnownIssuesResolved)
+            missing.Add("Known upstream stability issues remain unresolved.");
+
+        return new RecoveryReadiness(missing.Count == 0, missing);
+    }
+}
