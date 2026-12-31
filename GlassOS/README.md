@@ -10,7 +10,8 @@ The WPF control center currently includes:
 - Lightweight, Balanced and Maximum visuals performance profiles, persisted with theme profiles;
 - manual resource snapshot showing GlassOS working set, private memory and managed .NET heap;
 - reversible Windows dark-mode and transparency settings;
-- JSON backups and restore for the settings GlassOS manages;
+- reversible native taskbar settings: center/left alignment, accent-color tint, Widgets and Task View visibility;
+- JSON backups and restore for all settings GlassOS manages, including the taskbar values;
 - links to the official upstream projects selected for optional shell effects;
 - a read-only shell integration catalog with Windows-build/architecture/privilege checks, dry-run plans and a non-bypassable block for ExplorerBlurMica while its upstream crash report remains unresolved;
 - a recovery-readiness gate requiring exact registry-footprint knowledge, verified file/registry backups, tested unregistration, tested Explorer recovery and resolution of upstream issues;
@@ -21,12 +22,13 @@ The WPF control center currently includes:
 
 **Performance policy:** GlassOS is designed as an on-demand control center, not a resident shell replacement. The current build has no polling loop, tray agent, startup background service or continuous animation loop. Lightweight mode uses opaque preview panels and selects Windows transparency off in the UI; that Windows setting changes only after the user presses Apply to Windows. The resource panel measures the GlassOS process only and samples only on button press; it does not claim whole-system RAM usage. No fixed RAM figures are claimed until a release build is profiled on real Windows hardware. Maximum visuals may increase GPU/compositor work depending on the machine.
 
-**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls currently preview the GlassOS application; the Windows apply button changes only the supported per-user personalization settings. Explorer, taskbar, Start and icon modules are not installed or controlled yet.
+**Important:** this is not yet a complete system-wide Liquid Glass installer. The theme and opacity controls preview the GlassOS application; Windows apply changes supported per-user personalization and taskbar settings. Taskbar controls do not create a third-party blur effect: full Acrylic/blur still requires an optional external component such as TranslucentTB. Explorer, Start and icon modules are not yet installed or controlled.
 
 ## Requirements
 
 - Windows 11
-- .NET 8 SDK (Windows Desktop workload)
+- Windows x64
+- .NET 8 SDK for building from source; the CI pipeline also produces a self-contained portable x64 ZIP, so end users do not need to install the .NET runtime separately.
 
 ## Build
 
@@ -37,7 +39,7 @@ dotnet build src/GlassOS/GlassOS.csproj
 dotnet run --project src/GlassOS/GlassOS.csproj
 ```
 
-GitHub Actions builds the WPF project and runs the core unit tests on Windows for each push and pull request that changes GlassOS.
+GitHub Actions builds the WPF project, runs core unit tests, publishes a self-contained Windows x64 build and uploads `GlassOS-win-x64.zip` as a 30-day workflow artifact for each push and pull request that changes GlassOS.
 
 ## Selected upstream components
 
@@ -63,9 +65,8 @@ See [the upstream integration review](docs/integrations/UPSTREAM_REVIEW.md) for 
 
 ## Roadmap
 
-1. Build validation and UI polish.
-2. Profile release builds on representative Windows 11 hardware; set measurable RAM/CPU budgets before adding resident integrations.
-2. Theme profile import/export and persisted preferences.
-3. Per-release compatibility rules for optional shell components, based on the detected Windows build.
-4. Optional Explorer and DWM adapters with backup, health check and rollback.
-5. Taskbar/Start integration and monochrome icon packs.
+1. Profile the published build on representative Windows 11 hardware and set measurable RAM/CPU budgets.
+2. Add theme profile import/export and persisted UI preferences.
+3. Finish the optional TranslucentTB lifecycle only after package inspection, user consent and verified uninstall/recovery behavior.
+4. Evaluate Explorer and DWM adapters only after their known issues and rollback requirements are resolved.
+5. Add Start-menu and monochrome icon modules with documented Windows-build compatibility.

@@ -24,3 +24,15 @@ jobs:
         run: dotnet build GlassOS/src/GlassOS/GlassOS.csproj --configuration Release
       - name: Run core unit tests
         run: dotnet test GlassOS/tests/GlassOS.Core.Tests/GlassOS.Core.Tests.csproj --configuration Release --logger "console;verbosity=normal"
+      - name: Publish portable Windows x64 build
+        run: dotnet publish GlassOS/src/GlassOS/GlassOS.csproj --configuration Release --runtime win-x64 --self-contained true --output artifacts/GlassOS-win-x64
+      - name: Package portable build
+        shell: pwsh
+        run: Compress-Archive -Path artifacts/GlassOS-win-x64/* -DestinationPath artifacts/GlassOS-win-x64.zip
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlassOS-win-x64
+          path: artifacts/GlassOS-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
