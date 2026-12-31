@@ -87,17 +87,43 @@ public partial class MainWindow : Window
             "none" => (int)SystemBackdropType.None,
             _ => (int)SystemBackdropType.MainWindow
         };
-        var result = DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdrop, sizeof(int));
+        int result;
+        try
+        {
+            result = DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdrop, sizeof(int));
+        }
+        catch (DllNotFoundException)
+        {
+            BackdropStatusText.Text = "The Windows DWM API is unavailable. No system files were changed.";
+            return;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            BackdropStatusText.Text = "This Windows build does not expose the requested DWM API. No system files were changed.";
+            return;
+        }
+
         if (result < 0)
         {
             BackdropStatusText.Text = $"Windows rejected the requested material (HRESULT 0x{result:X8}). The current Windows theme remains unchanged.";
             return;
         }
 
-        var darkMode = 1;
-        _ = DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref darkMode, sizeof(int));
-        var roundedCorners = 2;
-        _ = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref roundedCorners, sizeof(int));
+        Background = material == "none"
+            ? new SolidColorBrush(Color.FromRgb(17, 21, 27))
+            : Brushes.Transparent;
+
+        try
+        {
+            var darkMode = 1;
+            _ = DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref darkMode, sizeof(int));
+            var roundedCorners = 2;
+            _ = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref roundedCorners, sizeof(int));
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            // The backdrop request succeeded; title-bar refinements are optional.
+        }
 
         BackdropStatusText.Text = material switch
         {
@@ -156,7 +182,6 @@ public partial class MainWindow : Window
             _ => ("#FF11151B", "#CC252C36", "#FFA9B7C8", "Cool silver on graphite.")
         };
 
-        Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(canvas));
         Resources["AccentBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(accent));
         Resources["PanelBrush"] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
         ThemeCard.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(panel));
@@ -194,6 +219,9 @@ public partial class MainWindow : Window
         PerformanceCard.Background = brush;
         SystemCard.Background = brush;
         ResourceCard.Background = brush;
+        if (BackdropCard is not null) BackdropCard.Background = brush;
+        if (StartCard is not null) StartCard.Background = brush;
+        if (IconCard is not null) IconCard.Background = brush;
     }
 
     private async void CheckExplorerRelease_Click(object sender, RoutedEventArgs e)
@@ -439,6 +467,7 @@ public partial class MainWindow : Window
             profile.ShowHiddenFiles = HiddenFilesCheck.IsChecked == true;
             profile.OpenExplorerToThisPc = ExplorerThisPcCheck.IsChecked == true;
             profile.PerformanceMode = (PerformanceCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Balanced";
+            profile.WindowBackdrop = (WindowBackdropCombo.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "mica";
             var path = _profiles.Save(profile);
             StatusText.Text = $"Theme profile saved: {path}";
         }
@@ -473,6 +502,10 @@ public partial class MainWindow : Window
             FileExtensionsCheck.IsChecked = profile.ShowFileExtensions;
             HiddenFilesCheck.IsChecked = profile.ShowHiddenFiles;
             ExplorerThisPcCheck.IsChecked = profile.OpenExplorerToThisPc;
+            WindowBackdropCombo.SelectedItem = WindowBackdropCombo.Items.Cast<ComboBoxItem>()
+                .FirstOrDefault(x => string.Equals(x.Tag?.ToString(), profile.WindowBackdrop, StringComparison.OrdinalIgnoreCase))
+                ?? WindowBackdropCombo.Items.Cast<ComboBoxItem>().FirstOrDefault(x => x.Tag?.ToString() == "mica");
+            ApplyWindowBackdrop(profile.WindowBackdrop);
             ApplyPreviewTheme(profile.Name);
             StatusText.Text = $"Loaded profile: {profile.Name}";
         }
