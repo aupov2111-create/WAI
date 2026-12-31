@@ -140,6 +140,34 @@
                         <TextBlock x:Name="StatusText" Text="Ready. Backups are stored in your local AppData folder." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,10,0,0"/>
                     </StackPanel>
                 </Border>
+                <Border x:Name="StartCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Start menu" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="Open the supported Windows 11 controls for Start. These are native Settings pages; GlassOS does not write undocumented Start-menu registry values or replace the Windows shell." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                        <WrapPanel>
+                            <Button Content="Start settings" Click="OpenStartSettings_Click"/>
+                            <Button Content="Start menu folder" Click="OpenStartFolder_Click"/>
+                            <Button Content="Taskbar settings" Click="OpenTaskbarSettings_Click"/>
+                        </WrapPanel>
+                        <TextBlock Text="Recommended items, recently added apps and layout options remain controlled by Windows. Changes made in Settings are immediately native and do not require a GlassOS background process." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="IconCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Monochrome icon system" FontSize="18" FontWeight="SemiBold"/>
+                        <TextBlock Text="A consistent cool-silver icon language for the GlassOS interface. This is an in-app preview only; Windows and third-party app icons are not modified." Foreground="#FF9AA6B5" TextWrapping="Wrap" Margin="0,4,0,14"/>
+                        <UniformGrid Columns="6" Rows="1" Margin="0,2,0,10">
+                            <StackPanel HorizontalAlignment="Center"><TextBlock Text="&#xE80F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="25" Foreground="#FFC4CCD6" HorizontalAlignment="Center"/><TextBlock Text="Search" FontSize="10" Foreground="#FF9AA6B5" Margin="0,5,0,0"/></StackPanel>
+                            <StackPanel HorizontalAlignment="Center"><TextBlock Text="&#xE8B7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="25" Foreground="#FFC4CCD6" HorizontalAlignment="Center"/><TextBlock Text="Apps" FontSize="10" Foreground="#FF9AA6B5" Margin="0,5,0,0"/></StackPanel>
+                            <StackPanel HorizontalAlignment="Center"><TextBlock Text="&#xE8B8;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="25" Foreground="#FFC4CCD6" HorizontalAlignment="Center"/><TextBlock Text="Settings" FontSize="10" Foreground="#FF9AA6B5" Margin="0,5,0,0"/></StackPanel>
+                            <StackPanel HorizontalAlignment="Center"><TextBlock Text="&#xE8B7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="25" Foreground="#FFC4CCD6" HorizontalAlignment="Center"/><TextBlock Text="Library" FontSize="10" Foreground="#FF9AA6B5" Margin="0,5,0,0"/></StackPanel>
+                            <StackPanel HorizontalAlignment="Center"><TextBlock Text="&#xE8A5;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="25" Foreground="#FFC4CCD6" HorizontalAlignment="Center"/><TextBlock Text="Display" FontSize="10" Foreground="#FF9AA6B5" Margin="0,5,0,0"/></StackPanel>
+                            <StackPanel HorizontalAlignment="Center"><TextBlock Text="&#xE8D4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="25" Foreground="#FFC4CCD6" HorizontalAlignment="Center"/><TextBlock Text="Folder" FontSize="10" Foreground="#FF9AA6B5" Margin="0,5,0,0"/></StackPanel>
+                        </UniformGrid>
+                        <Button Content="Open Windows icon settings" HorizontalAlignment="Left" Click="OpenWindowsIconSettings_Click"/>
+                        <TextBlock Text="Windows desktop icon changes are managed by Windows. GlassOS currently does not replace system icon resources or alter file associations." Foreground="#FF9AA6B5" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
                 <Border x:Name="ResourceCard" Background="#CC202832" BorderBrush="#FF3B4654" BorderThickness="1" CornerRadius="20" Padding="22" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="Resource usage" FontSize="18" FontWeight="SemiBold"/>
