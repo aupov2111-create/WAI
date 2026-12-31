@@ -70,14 +70,16 @@ public partial class MainWindow : Window
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621))
         {
-            BackdropStatusText.Text = "Native system backdrops require Windows 11 22H2 (build 22621) or later. No changes were made.";
+            Background = new SolidColorBrush(Color.FromRgb(17, 21, 27));
+            BackdropStatusText.Text = "Native system backdrops require Windows 11 22H2 (build 22621) or later. GlassOS is using its opaque graphite fallback.";
             return;
         }
 
         var hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero)
         {
-            BackdropStatusText.Text = "The native window handle is not ready yet.";
+            Background = new SolidColorBrush(Color.FromRgb(17, 21, 27));
+            BackdropStatusText.Text = "The native window handle is not ready yet. GlassOS is using its opaque graphite fallback.";
             return;
         }
 
@@ -94,18 +96,21 @@ public partial class MainWindow : Window
         }
         catch (DllNotFoundException)
         {
-            BackdropStatusText.Text = "The Windows DWM API is unavailable. No system files were changed.";
+            Background = new SolidColorBrush(Color.FromRgb(17, 21, 27));
+            BackdropStatusText.Text = "The Windows DWM API is unavailable. GlassOS is using its opaque graphite fallback.";
             return;
         }
         catch (EntryPointNotFoundException)
         {
-            BackdropStatusText.Text = "This Windows build does not expose the requested DWM API. No system files were changed.";
+            Background = new SolidColorBrush(Color.FromRgb(17, 21, 27));
+            BackdropStatusText.Text = "This Windows build does not expose the requested DWM API. GlassOS is using its opaque graphite fallback.";
             return;
         }
 
         if (result < 0)
         {
-            BackdropStatusText.Text = $"Windows rejected the requested material (HRESULT 0x{result:X8}). The current Windows theme remains unchanged.";
+            Background = new SolidColorBrush(Color.FromRgb(17, 21, 27));
+            BackdropStatusText.Text = $"Windows rejected the requested material (HRESULT 0x{result:X8}). GlassOS is using its opaque graphite fallback.";
             return;
         }
 
