@@ -4,6 +4,7 @@ using GlassOS.Core.Themes;
 
 namespace GlassOS.Core.Services;
 
+/// <summary>Stores portable JSON theme profiles with bounded, fail-closed validation.</summary>
 public sealed class ThemeProfileStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
